@@ -1,7 +1,8 @@
 "use client";
 
-import { ReactLenis, useLenis } from "lenis/react";
-import { useEffect, type ReactNode } from "react";
+import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
+import "lenis/dist/lenis.css";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useUIStore } from "@/store/useUIStore";
 
 import gsap from "gsap";
@@ -9,6 +10,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+  // Phone address-bar show/hide fires resize; don't re-measure every pin for it
+  ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
 interface SmoothScrollProviderProps {
@@ -56,10 +59,27 @@ function LenisScrollController() {
 export default function SmoothScrollProvider({
   children,
 }: SmoothScrollProviderProps) {
+  const lenisRef = useRef<LenisRef>(null);
+
+  // Drive Lenis from GSAP's ticker so smooth scroll and every scrubbed /
+  // pinned ScrollTrigger update in the same frame (no one-frame lag/jitter)
+  useEffect(() => {
+    const update = (time: number) => {
+      lenisRef.current?.lenis?.raf(time * 1000);
+    };
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(update);
+    };
+  }, []);
+
   return (
     <ReactLenis
       root
+      ref={lenisRef}
       options={{
+        autoRaf: false,
         lerp: 0.08,
         duration: 1.5,
         // Touch devices keep native momentum scrolling (smoothing felt floaty on phones)
