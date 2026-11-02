@@ -16,6 +16,8 @@ const INK_ON_DARK = "#f0efeb";
 
 interface HeaderLogoProps {
   name?: string[];
+  /** Ink colour override, e.g. light ink on dark project pages */
+  ink?: string;
 }
 
 /**
@@ -29,6 +31,7 @@ interface HeaderLogoProps {
  */
 export default function HeaderLogo({
   name = ["V", "I", "S", "H", "W", "A", "S", " ", "K"],
+  ink,
 }: HeaderLogoProps) {
   const lettersRef = useRef<(HTMLSpanElement | null)[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -71,7 +74,7 @@ export default function HeaderLogo({
       // Created before the page's pinned sections; refresh after them
       refreshPriority: -1,
       onEnter: () => setInk(INK_ON_DARK),
-      onLeaveBack: () => setInk(INK),
+      onLeaveBack: () => setInk(ink ?? INK),
     });
 
     return () => {
@@ -79,7 +82,7 @@ export default function HeaderLogo({
       gsap.killTweensOf(text);
       gsap.set(text, { clearProps: "color" });
     };
-  }, []);
+  }, [ink]);
 
   const handleMouseEnter = () => {
     lettersRef.current.forEach((el, index) => {
@@ -118,7 +121,7 @@ export default function HeaderLogo({
         <span
           ref={textRef}
           className="text-[#302c1a] text-[40px] md:text-[50px] font-normal leading-none inline-flex"
-          style={{ fontFamily: "var(--font-six-caps)" }}
+          style={{ fontFamily: "var(--font-six-caps)", ...(ink ? { color: ink } : null) }}
         >
           {name.map((char, index) => (
             <span
