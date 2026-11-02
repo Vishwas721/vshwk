@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import gsap from "gsap";
@@ -59,6 +59,9 @@ export default function FloatingProjectsSection() {
   const router = useRouter();
   // A drag must not count as a click that opens the case study
   const draggedRef = useRef(false);
+  // Card motifs rest on a still frame and only animate while hovered (mouse);
+  // eight animated SVGs at once made phone scrolling stutter
+  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 
   useGSAP(
     () => {
@@ -198,6 +201,8 @@ export default function FloatingProjectsSection() {
             key={card.project.slug}
             drag={!isCoarsePointer}
             dragMomentum={false}
+            onHoverStart={() => setHoveredSlug(card.project.slug)}
+            onHoverEnd={() => setHoveredSlug((s) => (s === card.project.slug ? null : s))}
             onDragStart={() => {
               draggedRef.current = true;
             }}
@@ -250,7 +255,7 @@ export default function FloatingProjectsSection() {
                 style={{ backgroundColor: card.project.theme.bg }}
                 aria-hidden="true"
               >
-                <ProjectMotif kind={card.project.motif} theme={card.project.theme} />
+                <ProjectMotif kind={card.project.motif} theme={card.project.theme} still={hoveredSlug !== card.project.slug} />
               </span>
 
               {/* Description & Tech Stack */}

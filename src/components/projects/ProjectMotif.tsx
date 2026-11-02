@@ -1,11 +1,13 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
 import type { MotifKind, ProjectTheme } from "@/data/projects";
 import s from "./motifs.module.css";
 
 interface ProjectMotifProps {
   kind: MotifKind;
   theme: ProjectTheme;
-  /** Freeze animations (thumbnails) */
+  /** Freeze animations (thumbnails, idle cards) */
   still?: boolean;
   className?: string;
   title?: string;
@@ -13,10 +15,35 @@ interface ProjectMotifProps {
 
 /**
  * ProjectMotif — one animated SVG illustration per project, built from what
- * the project actually does. Pure SVG + CSS animations (compositor-friendly),
- * themed through CSS variables so it works as hero art, card art or thumbnail.
+ * the project actually does. SVG + CSS/SMIL animation, themed through CSS
+ * variables so it works as hero art, card art or thumbnail.
+ *
+ * Animated SVG re-runs style + layout every frame, so a motif only plays while
+ * it is on screen and not `still` (several playing at once made phone
+ * scrolling stutter).
  */
 export default function ProjectMotif({ kind, theme, still = false, className = "", title }: ProjectMotifProps) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [inView, setInView] = useState(false);
+  const playing = inView && !still;
+
+  // Track visibility (with a margin so motifs are already running as they scroll in)
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el || still) return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: "120px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [still]);
+
+  // SMIL motion (animateMotion) isn't paused by CSS
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    if (playing) el.unpauseAnimations();
+    else el.pauseAnimations();
+  }, [playing]);
+
   const vars = {
     "--ink": theme.ink,
     "--muted": theme.muted,
@@ -29,10 +56,9 @@ export default function ProjectMotif({ kind, theme, still = false, className = "
   const Art = MOTIFS[kind];
   return (
     <svg
-      // SMIL motion (animateMotion) isn't paused by CSS; freeze it for stills
-      ref={still ? (el) => el?.pauseAnimations() : undefined}
+      ref={svgRef}
       viewBox="0 0 400 400"
-      className={`${s.root} ${still ? s.still : ""} ${className}`}
+      className={`${s.root} ${playing ? "" : s.still} ${className}`}
       style={vars}
       role={title ? "img" : undefined}
       aria-label={title}
