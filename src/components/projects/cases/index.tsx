@@ -10,6 +10,7 @@ import { caseProps, type CaseProps } from "./shared";
  */
 const CASES: Record<string, ComponentType<CaseProps>> = {
   summaid: dynamic(() => import("./SummaidCase")),
+  privex: dynamic(() => import("./PrivexCase")),
 };
 
 // Projects without a bespoke design yet fall back to the shared template
