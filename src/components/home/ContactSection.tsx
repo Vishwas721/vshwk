@@ -199,7 +199,7 @@ export default function ContactSection() {
                 className="block font-custom-condensed text-[clamp(4.5rem,18vw,20rem)] leading-[0.74] uppercase text-[#cf1146] opacity-90"
                 style={{ fontFamily: "var(--font-six-caps)" }}
               >
-                VISHWAS KK
+                VISHWAS K
               </span>
             </div>
           </div>
