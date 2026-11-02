@@ -205,6 +205,7 @@ const CertificatesSection = forwardRef<HTMLElement, CertificatesSectionProps>(
       <section
         ref={sectionRef}
         id="certificates"
+        data-logo-ink="#f0efeb"
         {...props}
         className={`relative z-30 w-full bg-black text-[#828282] overflow-hidden select-none ${props.className || ""
           }`}

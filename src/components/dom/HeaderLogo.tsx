@@ -9,10 +9,9 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-// Sections the logo sits over that are too dark for the default ink colour
-const DARK_SECTION_SELECTOR = "#certificates";
+// Sections declare the ink the logo should switch to while behind it:
+// <section data-logo-ink="#f0efeb">
 const INK = "#302c1a";
-const INK_ON_DARK = "#f0efeb";
 
 interface HeaderLogoProps {
   name?: string[];
@@ -57,30 +56,40 @@ export default function HeaderLogo({
     }
   }, []);
 
-  // Switch to a light ink while a dark section is behind the logo
+  // Switch ink while a section that asks for it ([data-logo-ink]) is behind the logo
   useEffect(() => {
-    const darkSection = document.querySelector(DARK_SECTION_SELECTOR);
     const text = textRef.current;
-    if (!darkSection || !text) return;
+    const sections = [...document.querySelectorAll<HTMLElement>("[data-logo-ink]")];
+    if (!text || sections.length === 0) return;
 
-    const setInk = (color: string) =>
-      gsap.to(text, { color, duration: 0.3, ease: "power2.out", overwrite: "auto" });
+    const baseInk = ink ?? INK;
+    const active = new Set<HTMLElement>();
+    const apply = () => {
+      // Last active section in document order wins
+      const current = sections.filter((s) => active.has(s)).pop();
+      gsap.to(text, { color: current?.dataset.logoInk ?? baseInk, duration: 0.3, ease: "power2.out", overwrite: "auto" });
+    };
 
-    // Logo spans roughly the top 70px of the viewport
-    const trigger = ScrollTrigger.create({
-      trigger: darkSection,
-      start: "top 70px",
-      end: "max",
-      // Created before the page's pinned sections; refresh after them
-      refreshPriority: -1,
-      onEnter: () => setInk(INK_ON_DARK),
-      onLeaveBack: () => setInk(ink ?? INK),
-    });
+    // The logo spans roughly the top 70px of the viewport
+    const triggers = sections.map((section) =>
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 70px",
+        end: "bottom 35px",
+        // Created before the page's pinned sections; refresh after them
+        refreshPriority: -1,
+        onToggle: (self) => {
+          if (self.isActive) active.add(section);
+          else active.delete(section);
+          apply();
+        },
+      })
+    );
 
     return () => {
-      trigger.kill();
+      triggers.forEach((t) => t.kill());
       gsap.killTweensOf(text);
-      gsap.set(text, { clearProps: "color" });
+      gsap.set(text, { color: baseInk });
     };
   }, [ink]);
 
