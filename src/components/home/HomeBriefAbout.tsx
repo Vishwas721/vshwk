@@ -185,14 +185,7 @@ export default function HomeBriefAbout() {
         tl.to(`.footer-line-block-${i}`, { yPercent: 0, duration: 1.0, ease: kuritaEase }, lineDelay);
       });
 
-      // Recalculate on resize
-      const handleResize = () => {
-        ScrollTrigger.refresh();
-      };
-      window.addEventListener("resize", handleResize);
-      return () => {
-        window.removeEventListener("resize", handleResize);
-      };
+      // ScrollTrigger refreshes itself (debounced) on resize; no manual refresh needed
     },
     { scope: sectionRef }
   );
