@@ -2,6 +2,16 @@
 
 import React, { useRef, useEffect } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+// Sections the logo sits over that are too dark for the default ink colour
+const DARK_SECTION_SELECTOR = "#certificates";
+const INK = "#302c1a";
+const INK_ON_DARK = "#f0efeb";
 
 interface HeaderLogoProps {
   name?: string[];
@@ -21,6 +31,7 @@ export default function HeaderLogo({
 }: HeaderLogoProps) {
   const lettersRef = useRef<(HTMLSpanElement | null)[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     // Initial entrance animation
@@ -39,6 +50,33 @@ export default function HeaderLogo({
         }
       );
     }
+  }, []);
+
+  // Switch to a light ink while a dark section is behind the logo
+  useEffect(() => {
+    const darkSection = document.querySelector(DARK_SECTION_SELECTOR);
+    const text = textRef.current;
+    if (!darkSection || !text) return;
+
+    const setInk = (color: string) =>
+      gsap.to(text, { color, duration: 0.3, ease: "power2.out", overwrite: "auto" });
+
+    // Logo spans roughly the top 70px of the viewport
+    const trigger = ScrollTrigger.create({
+      trigger: darkSection,
+      start: "top 70px",
+      end: "max",
+      // Created before the page's pinned sections; refresh after them
+      refreshPriority: -1,
+      onEnter: () => setInk(INK_ON_DARK),
+      onLeaveBack: () => setInk(INK),
+    });
+
+    return () => {
+      trigger.kill();
+      gsap.killTweensOf(text);
+      gsap.set(text, { clearProps: "color" });
+    };
   }, []);
 
   const handleMouseEnter = () => {
@@ -72,6 +110,7 @@ export default function HeaderLogo({
         aria-label="Scroll to top"
       >
         <span
+          ref={textRef}
           className="text-[#302c1a] text-[40px] md:text-[50px] font-normal leading-none inline-flex"
           style={{ fontFamily: "var(--font-six-caps)" }}
         >
