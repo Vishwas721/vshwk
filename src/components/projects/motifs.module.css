@@ -1,0 +1,243 @@
+/* Signature motif animations for each project.
+   Colours come from CSS variables set on the <svg>: --ink --muted --accent --accent2 --bg --surface */
+
+.root {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Static variant (thumbnails): freeze everything on its resting frame */
+.still * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    animation: none !important;
+  }
+}
+
+/* ── Shared ── */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 4.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes draw {
+  0% { stroke-dashoffset: 1; }
+  45%, 80% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1; }
+}
+
+.pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2.4s ease-out infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+.blink {
+  animation: blink 1.6s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ── SummAID: citation threads from summary back to source ── */
+.citeMark {
+  animation: citeMark 4.8s ease-in-out infinite;
+}
+@keyframes citeMark {
+  0%, 30% { opacity: 0.15; }
+  45%, 80% { opacity: 0.85; }
+  100% { opacity: 0.15; }
+}
+.pageFloat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pageFloat 6s ease-in-out infinite;
+}
+@keyframes pageFloat {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-6px) rotate(var(--r, 0deg)); }
+}
+
+/* ── Privex: redaction bars + scan line ── */
+.redact {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: redact 5s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+@keyframes redact {
+  0%, 20% { transform: scaleX(0); }
+  32%, 85% { transform: scaleX(1); }
+  95%, 100% { transform: scaleX(0); }
+}
+.scan {
+  animation: scan 5s linear infinite;
+}
+@keyframes scan {
+  0% { transform: translateY(0); opacity: 0; }
+  5% { opacity: 1; }
+  45% { transform: translateY(250px); opacity: 1; }
+  50%, 100% { transform: translateY(250px); opacity: 0; }
+}
+
+/* ── NagarikOne: pins drop and merge ── */
+.pinDrop {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: pinDrop 5.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+@keyframes pinDrop {
+  0% { transform: translateY(-60px); opacity: 0; }
+  12%, 88% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+.pinMerge {
+  animation: pinMerge 5.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes pinMerge {
+  0%, 30% { transform: translate(0, -60px); opacity: 0; }
+  40% { transform: translate(0, 0); opacity: 1; }
+  55% { transform: translate(0, 0); opacity: 1; }
+  68% { transform: translate(-34px, 18px); opacity: 0; }
+  100% { transform: translate(-34px, 18px); opacity: 0; }
+}
+.upvote {
+  animation: upvote 5.4s ease-out infinite;
+}
+@keyframes upvote {
+  0%, 66% { transform: translateY(0); opacity: 0; }
+  72% { opacity: 1; }
+  92% { transform: translateY(-26px); opacity: 1; }
+  100% { transform: translateY(-30px); opacity: 0; }
+}
+
+/* ── Glacies: one route being edited ── */
+.routeEdit {
+  animation: routeEdit 6s ease-in-out infinite;
+}
+@keyframes routeEdit {
+  0%, 35% { stroke: var(--accent); }
+  45%, 85% { stroke: var(--accent2); }
+  100% { stroke: var(--accent); }
+}
+
+/* ── Panenka: floodlight flicker ── */
+.flood {
+  animation: flood 4s ease-in-out infinite;
+}
+@keyframes flood {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.85; }
+}
+.net {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: net 4.2s ease-in-out infinite;
+}
+@keyframes net {
+  0%, 62% { transform: scale(1, 1); }
+  70% { transform: scale(1.02, 1.05); }
+  80%, 100% { transform: scale(1, 1); }
+}
+
+/* ── Preuve: stamps ── */
+.stamp {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stamp 6s cubic-bezier(0.2, 1.4, 0.4, 1) infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes stamp {
+  0%, 18% { transform: scale(2.2) rotate(var(--r, -8deg)); opacity: 0; }
+  26%, 86% { transform: scale(1) rotate(var(--r, -8deg)); opacity: 1; }
+  96%, 100% { transform: scale(1) rotate(var(--r, -8deg)); opacity: 0; }
+}
+.reject {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: reject 6s ease-in infinite;
+}
+@keyframes reject {
+  0%, 55% { transform: translateY(0) rotate(6deg); opacity: 1; }
+  75% { transform: translateY(60px) rotate(24deg); opacity: 0; }
+  100% { transform: translateY(60px) rotate(24deg); opacity: 0; }
+}
+
+/* ── Sisu: radar sweep + blips ── */
+.sweep {
+  transform-origin: 200px 200px;
+  animation: sweep 4s linear infinite;
+}
+@keyframes sweep {
+  to { transform: rotate(360deg); }
+}
+.blip {
+  animation: blip 4s ease-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes blip {
+  0% { opacity: 1; }
+  60%, 100% { opacity: 0.08; }
+}
+
+/* ── Prism: rays ── */
+.ray {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ray 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes ray {
+  0%, 20% { stroke-dashoffset: 1; }
+  50%, 85% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1; }
+}
+
+/* ── FreelanceHub: bids fly in, one wins ── */
+.bid {
+  animation: bid 5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes bid {
+  0% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
+  20%, 55% { transform: translate(0, 0); opacity: 1; }
+  70%, 100% { transform: translate(0, 0); opacity: 0; }
+}
+.winner {
+  animation: winner 5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes winner {
+  0% { transform: translate(var(--fx), var(--fy)); opacity: 0; }
+  20%, 55% { transform: translate(0, 0); opacity: 1; }
+  65%, 92% { transform: translate(var(--wx), var(--wy)); opacity: 1; }
+  100% { transform: translate(var(--wx), var(--wy)); opacity: 0; }
+}
+
+/* ── ArtisanAI: wax seal ── */
+.seal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seal 4.8s cubic-bezier(0.2, 1.5, 0.4, 1) infinite;
+}
+@keyframes seal {
+  0%, 55% { transform: scale(0); }
+  65%, 90% { transform: scale(1); }
+  100% { transform: scale(0); }
+}
+
+/* ── Honesta: lock ── */
+.lock {
+  animation: lock 5s steps(1) infinite;
+}
+@keyframes lock {
+  0%, 74% { fill: var(--muted); }
+  75%, 100% { fill: var(--accent); }
+}
