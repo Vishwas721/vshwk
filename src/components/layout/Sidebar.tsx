@@ -2,7 +2,8 @@
 
 import React, { useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { PROJECTS, projectHref } from "@/data/projects";
+import ProjectMotif from "@/components/projects/ProjectMotif";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { useGSAP } from "@gsap/react";
@@ -11,85 +12,6 @@ import { useUIStore } from "@/store/useUIStore";
 if (typeof window !== "undefined") {
   gsap.registerPlugin(CustomEase);
 }
-
-/**
- * Real Project Roster for Interactive Sidebar
- */
-export interface ProjectRosterItem {
-  id: string;
-  title: string;
-  desc: string;
-  tech: string;
-  image: string;
-  link: string;
-}
-
-export const WORKS_DATA: ProjectRosterItem[] = [
-  {
-    id: "01",
-    title: "Privex",
-    desc: "Privacy-focused local visual firewall and memory agent.",
-    tech: "YOLOv8, LangGraph, FastAPI, pgvector, Neo4j",
-    image: "/images/poster-mtrust.webp",
-    link: "https://github.com/Vishwas721/privex",
-  },
-  {
-    id: "02",
-    title: "SummAID",
-    desc: "AI-powered clinical intelligence platform for medical reports.",
-    tech: "FastAPI, pgvector, local LLMs, React",
-    image: "/images/poster-yakudoh.webp",
-    link: "https://github.com/Vishwas721/summaid",
-  },
-  {
-    id: "03",
-    title: "NagarikOne",
-    desc: "Civic issue reporting platform with 50m geospatial duplicate detection.",
-    tech: "PERN Stack, React Native, PostGIS, Gemini API",
-    image: "/images/poster-ketakuma.webp",
-    link: "https://github.com/Vishwas721/nagarikone",
-  },
-  {
-    id: "04",
-    title: "Prism",
-    desc: "AI prior authorization review platform.",
-    tech: "Azure AI Document Intelligence, Azure OpenAI, FastAPI, React",
-    image: "/images/poster-frontier.webp",
-    link: "https://github.com/Vishwas721/prism",
-  },
-  {
-    id: "05",
-    title: "Gesto",
-    desc: "Real-time sign language to code converter.",
-    tech: "Python, MediaPipe, OpenCV",
-    image: "/images/poster-basta.webp",
-    link: "https://github.com/Vishwas721/gesto",
-  },
-  {
-    id: "06",
-    title: "FreelanceHub",
-    desc: "Scalable freelance bidding engine featuring role-based JWT auth.",
-    tech: "React, Node.js, Express, MySQL",
-    image: "/images/poster-redandgreen.webp",
-    link: "https://github.com/Vishwas721/freelancehub",
-  },
-  {
-    id: "07",
-    title: "ArtisanAI",
-    desc: "Multimodal generative AI co-pilot for automated storytelling.",
-    tech: "React, GCP, Generative AI",
-    image: "/images/poster-asovision.webp",
-    link: "https://github.com/Vishwas721/artisan-ai",
-  },
-  {
-    id: "08",
-    title: "Honesta",
-    desc: "Real-time risk-based browser proctoring system via WebSockets.",
-    tech: "React, Node.js, Socket.io, PostgreSQL",
-    image: "/images/archive-06.webp",
-    link: "https://github.com/Vishwas721/honesta",
-  },
-];
 
 export interface CommandRoute {
   id: string;
@@ -641,41 +563,37 @@ export default function Sidebar() {
 
           {/* Works & Archive List (Exact legacy typography: 56px Six Caps title, 10px Helvetica desc) with dynamic break-words */}
           <ul className="space-y-[20px] max-[767px]:space-y-[17px] w-full">
-            {WORKS_DATA.map((item) => (
-              <li key={item.id} className="relative overflow-hidden w-full">
+            {PROJECTS.map((item) => (
+              <li key={item.slug} className="relative overflow-hidden w-full">
                 <div className="sidebar-item-wrapper translate-y-[180px] w-full">
-                  <a
-                    href={item.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href={projectHref(item.slug)}
+                    onClick={closeSidebar}
                     className="flex items-center group cursor-pointer w-full hover:opacity-80 transition-opacity"
                   >
-                    {/* Thumbnail: 180x180 with 14px border radius */}
-                    <span className="relative flex-shrink-0 w-[180px] h-[180px] mr-[20px] rounded-[14px] overflow-hidden bg-[#302c1a]/10 max-[767px]:w-[28.67vw] max-[767px]:h-[28.67vw] max-[767px]:rounded-[4px]">
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        sizes="(max-width: 767px) 215px, 180px"
-                      />
+                    {/* Thumbnail: 180x180 with 14px border radius — the project's own motif */}
+                    <span
+                      className="relative flex-shrink-0 w-[180px] h-[180px] mr-[20px] rounded-[14px] overflow-hidden max-[767px]:w-[28.67vw] max-[767px]:h-[28.67vw] max-[767px]:rounded-[4px]"
+                      style={{ backgroundColor: item.theme.bg }}
+                    >
+                      <span className="absolute inset-[6%] block group-hover:scale-105 transition-transform duration-500">
+                        <ProjectMotif kind={item.motif} theme={item.theme} still />
+                      </span>
                     </span>
 
                     {/* Metadata: dynamic break-words without rigid fixed widths or overflow */}
                     <span className="flex-1 min-w-0 w-full flex flex-col items-center break-words">
                       <span className="block w-full break-words text-[#302c1a] text-[56px] max-[767px]:text-[12.8vw] font-[family-name:var(--font-sidebar-title)] text-center leading-none mt-[-12px] mb-[16px] max-[767px]:mb-[10px] group-hover:opacity-70 transition-opacity uppercase">
-                        {item.title}
+                        {item.name}
                       </span>
                       <span className="block w-full break-words text-[#302c1a] text-[10px] leading-[1.35] tracking-[0.02em] text-center font-[family-name:var(--font-sidebar-body)] uppercase">
-                        {item.desc}
+                        {item.tagline}
                       </span>
-                      {item.tech && (
-                        <span className="block w-full break-words text-[#302c1a]/70 text-[9px] font-mono leading-[1.3] tracking-[0.02em] text-center mt-[8px] max-[767px]:mt-[5px] uppercase">
-                          {item.tech}
-                        </span>
-                      )}
+                      <span className="block w-full break-words text-[#302c1a]/70 text-[9px] font-mono leading-[1.3] tracking-[0.02em] text-center mt-[8px] max-[767px]:mt-[5px] uppercase">
+                        {item.stack.flatMap((g) => g.items).slice(0, 4).join(", ")}
+                      </span>
                     </span>
-                  </a>
+                  </Link>
                 </div>
               </li>
             ))}

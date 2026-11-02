@@ -29,6 +29,8 @@ export default function ProjectMotif({ kind, theme, still = false, className = "
   const Art = MOTIFS[kind];
   return (
     <svg
+      // SMIL motion (animateMotion) isn't paused by CSS; freeze it for stills
+      ref={still ? (el) => el?.pauseAnimations() : undefined}
       viewBox="0 0 400 400"
       className={`${s.root} ${still ? s.still : ""} ${className}`}
       style={vars}
