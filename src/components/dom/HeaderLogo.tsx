@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect } from "react";
 import gsap from "gsap";
+import { useLenis } from "lenis/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 if (typeof window !== "undefined") {
@@ -32,6 +33,7 @@ export default function HeaderLogo({
   const lettersRef = useRef<(HTMLSpanElement | null)[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
+  const lenis = useLenis();
 
   useEffect(() => {
     // Initial entrance animation
@@ -103,7 +105,11 @@ export default function HeaderLogo({
       className="header-logo-container fixed top-[20px] left-[20px] md:left-[40px] z-50 select-none overflow-hidden will-change-transform"
     >
       <button
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onClick={() => {
+          // Native smooth scroll fights Lenis' own smoothing; let Lenis drive it
+          if (lenis) lenis.scrollTo(0, { duration: 1.4 });
+          else window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         className="group flex items-center cursor-pointer bg-transparent border-none p-0 tracking-[0.04em] leading-none"
