@@ -21,7 +21,8 @@ if (typeof window !== "undefined") {
 export default function GlobalCanvas() {
   return (
     <Canvas
-      frameloop="always"
+      // Scene is currently empty: render on demand instead of every frame
+      frameloop="demand"
       className="!fixed !inset-0 !z-[-1] !bg-[#f0efeb] !pointer-events-none"
       gl={{
         antialias: true,
