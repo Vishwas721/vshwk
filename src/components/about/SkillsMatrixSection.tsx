@@ -396,7 +396,7 @@ const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>(
         ref={containerRef}
         id="skills-matrix"
         {...props}
-        className={`relative w-full text-[#302c1a] transition-colors will-change-[background-color] select-none ${
+        className={`relative w-full text-[#302c1a] select-none ${
           props.className || ""
         }`}
         style={{ backgroundColor: "#F9F6F0" }}
