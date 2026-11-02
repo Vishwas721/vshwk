@@ -87,16 +87,15 @@ export default function FloatingCard({ className = "", style }: FloatingCardProp
     }
 
     // Subscribe to unified mouse coordinator for per-frame tilt smoothing
+    // (quickTo reuses one tween per axis instead of creating one per frame)
+    const inner = innerRef.current;
+    const tiltY = inner ? gsap.quickTo(inner, "rotateY", { duration: 0.25, ease: "none" }) : null;
+    const tiltX = inner ? gsap.quickTo(inner, "rotateX", { duration: 0.25, ease: "none" }) : null;
     const unsubscribe = mouseCoordinator.subscribe(() => {
-      if (!isHovering.current || !innerRef.current) return;
+      if (!isHovering.current || !tiltX || !tiltY) return;
       const { x, y } = mouseNorm.current;
-      gsap.to(innerRef.current, {
-        duration: 0.25,
-        ease: "none",
-        rotateY: x * TILT_MAX,
-        rotateX: -y * TILT_MAX,
-        overwrite: "auto",
-      });
+      tiltY(x * TILT_MAX);
+      tiltX(-y * TILT_MAX);
     });
 
     return () => {

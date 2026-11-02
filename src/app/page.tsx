@@ -109,22 +109,23 @@ export default function Home() {
     const BLUE_FACTOR = -42;
     const YELLOW_FACTOR = -26;
 
-    const unsubscribe = mouseCoordinator.subscribe(({ normX, normY }) => {
-      gsap.to(blueParallax, {
-        duration: 0.35,
-        ease: "none",
-        x: normX * BLUE_FACTOR,
-        y: normY * BLUE_FACTOR,
-        overwrite: "auto",
-      });
+    // One reusable tween per axis instead of new tweens every frame
+    const quick = { duration: 0.35, ease: "none" };
+    const blueX = gsap.quickTo(blueParallax, "x", quick);
+    const blueY = gsap.quickTo(blueParallax, "y", quick);
+    const yellowX = gsap.quickTo(yellowParallax, "x", quick);
+    const yellowY = gsap.quickTo(yellowParallax, "y", quick);
+    let lastX = NaN;
+    let lastY = NaN;
 
-      gsap.to(yellowParallax, {
-        duration: 0.35,
-        ease: "none",
-        x: normX * YELLOW_FACTOR,
-        y: normY * YELLOW_FACTOR,
-        overwrite: "auto",
-      });
+    const unsubscribe = mouseCoordinator.subscribe(({ normX, normY }) => {
+      if (normX === lastX && normY === lastY) return;
+      lastX = normX;
+      lastY = normY;
+      blueX(normX * BLUE_FACTOR);
+      blueY(normY * BLUE_FACTOR);
+      yellowX(normX * YELLOW_FACTOR);
+      yellowY(normY * YELLOW_FACTOR);
     });
 
     return () => {

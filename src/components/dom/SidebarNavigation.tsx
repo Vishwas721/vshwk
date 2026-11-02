@@ -4,7 +4,6 @@ import React, { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { useLenis } from "lenis/react";
 import { useUIStore } from "@/store/useUIStore";
 
 if (typeof window !== "undefined") {
@@ -26,6 +25,7 @@ export default function SidebarNavigation() {
   const sliderHandleRef = useRef<HTMLDivElement>(null);
   const percentTextRef = useRef<HTMLSpanElement>(null);
   const lastProgressRef = useRef<number>(-1);
+  const handleYTo = useRef<((value: number) => void) | null>(null);
   const { toggleSidebar } = useUIStore();
 
   // Range of motion for the slider handle indicator on the 173px track
@@ -42,31 +42,15 @@ export default function SidebarNavigation() {
         percentTextRef.current.textContent = `${Math.round(clamped * 100)}%`;
       }
       if (sliderHandleRef.current) {
-        gsap.to(sliderHandleRef.current, {
-          y: clamped * maxTravel,
-          duration: 0.1,
-          ease: "none",
-          overwrite: "auto",
-        });
+        handleYTo.current ??= gsap.quickTo(sliderHandleRef.current, "y", { duration: 0.1, ease: "none" });
+        handleYTo.current(clamped * maxTravel);
       }
     },
     [maxTravel]
   );
 
-  // ─── 1. Lenis Real-time Smooth Scroll Tracker ───
-  useLenis(
-    React.useCallback(
-      (lenis: { progress?: number }) => {
-        if (typeof lenis?.progress === "number") {
-          updateScrollProgress(lenis.progress);
-        }
-      },
-      [updateScrollProgress]
-    ),
-    [updateScrollProgress]
-  );
-
-  // ─── 2. GSAP ScrollTrigger tracking entire document.body (0 to 1) ───
+  // ─── GSAP ScrollTrigger tracking entire document.body (0 to 1) ───
+  // (Lenis now ticks from gsap.ticker, so this single source stays in sync)
   useGSAP(
     () => {
       if (typeof document === "undefined") return;
