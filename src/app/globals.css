@@ -64,21 +64,3 @@ body::-webkit-scrollbar {
     right: var(--right-d, auto);
   }
 }
-
-
-/* Case-study stack marquee (two identical halves → seamless -50% loop) */
-.cs-marquee {
-  animation: cs-marquee 60s linear infinite;
-}
-
-@keyframes cs-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cs-marquee {
-    animation: none;
-  }
-}

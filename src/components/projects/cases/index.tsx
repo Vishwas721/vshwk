@@ -22,10 +22,7 @@ const CASES: Record<string, ComponentType<CaseProps>> = {
   honesta: dynamic(() => import("./HonestaCase")),
 };
 
-// Projects without a bespoke design yet fall back to the shared template
-const Fallback = dynamic(() => import("../ProjectCaseStudy"));
-
 export default function ProjectCase({ slug }: { slug: string }) {
   const Case = CASES[slug];
-  return Case ? <Case {...caseProps(slug)} /> : <Fallback slug={slug} />;
+  return <Case {...caseProps(slug)} />;
 }
