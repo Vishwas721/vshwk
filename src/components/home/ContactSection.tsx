@@ -6,24 +6,14 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
+import Link from "next/link";
+import { PROJECTS, projectHref } from "@/data/projects";
 
 // Register plugins client-side only
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, Draggable, InertiaPlugin);
 }
 
-/** Project roster matching portfolio showcase */
-const PROJECT_INDEX = [
-  { name: "PRIVEX", href: "https://github.com/Vishwas721/privex" },
-  { name: "SUMMAID", href: "https://github.com/Vishwas721/summaid" },
-  { name: "NAGARIKONE", href: "https://github.com/Vishwas721/nagarikone" },
-  { name: "FREELANCEHUB", href: "https://github.com/Vishwas721/freelancehub" },
-  { name: "ARTISAN AI", href: "https://github.com/Vishwas721/artisan-ai" },
-  { name: "HONESTA", href: "https://github.com/Vishwas721/honesta" },
-  { name: "PRISM", href: "https://github.com/Vishwas721/prism" },
-  { name: "GESTO", href: "https://github.com/Vishwas721/gesto" },
-  { name: "ARCHIVE", href: "/#projects" }
-];
 export default function ContactSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinkBubbleRef = useRef<HTMLDivElement>(null);
@@ -176,10 +166,10 @@ export default function ContactSection() {
               </div>
 
               <ul className="flex flex-col space-y-1 sm:space-y-1.5 font-[helvetica,Arial,sans-serif]">
-                {PROJECT_INDEX.map((project, idx) => (
-                  <li key={idx}>
-                    <a
-                      href={project.href}
+                {PROJECTS.map((project) => (
+                  <li key={project.slug}>
+                    <Link
+                      href={projectHref(project.slug)}
                       className="group flex items-center gap-2 text-[12px] sm:text-[13px] tracking-[0.06em] uppercase text-[#cf1146] transition-all duration-200 hover:text-black py-0.5"
                     >
                       {/* Active/Hover Dot Indicator */}
@@ -187,7 +177,7 @@ export default function ContactSection() {
                       <span className="group-hover:translate-x-1 group-hover:font-semibold transition-transform duration-200">
                         {project.name}
                       </span>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
