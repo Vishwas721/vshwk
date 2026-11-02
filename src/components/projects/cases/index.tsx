@@ -14,6 +14,7 @@ const CASES: Record<string, ComponentType<CaseProps>> = {
   nagarikone: dynamic(() => import("./NagarikoneCase")),
   glacies: dynamic(() => import("./GlaciesCase")),
   panenka: dynamic(() => import("./PanenkaCase")),
+  preuve: dynamic(() => import("./PreuveCase")),
 };
 
 // Projects without a bespoke design yet fall back to the shared template
