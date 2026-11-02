@@ -62,7 +62,8 @@ export default function SmoothScrollProvider({
       options={{
         lerp: 0.08,
         duration: 1.5,
-        syncTouch: true,
+        // Touch devices keep native momentum scrolling (smoothing felt floaty on phones)
+        syncTouch: false,
       }}
     >
       <LenisScrollController />
