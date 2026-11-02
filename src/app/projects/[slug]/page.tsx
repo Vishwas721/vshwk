@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ProjectCaseStudy from "@/components/projects/ProjectCaseStudy";
+import ProjectCase from "@/components/projects/cases";
 import { PROJECTS, getProject } from "@/data/projects";
 
 // Only the known projects exist; anything else is a 404
@@ -23,5 +23,5 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
 export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
   if (!getProject(slug)) notFound();
-  return <ProjectCaseStudy slug={slug} />;
+  return <ProjectCase slug={slug} />;
 }

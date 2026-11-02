@@ -1,0 +1,21 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
+import { caseProps, type CaseProps } from "./shared";
+
+/**
+ * Each project has its own, completely different case-study design.
+ * Loaded per page so a visitor only downloads the design they open.
+ */
+const CASES: Record<string, ComponentType<CaseProps>> = {
+  summaid: dynamic(() => import("./SummaidCase")),
+};
+
+// Projects without a bespoke design yet fall back to the shared template
+const Fallback = dynamic(() => import("../ProjectCaseStudy"));
+
+export default function ProjectCase({ slug }: { slug: string }) {
+  const Case = CASES[slug];
+  return Case ? <Case {...caseProps(slug)} /> : <Fallback slug={slug} />;
+}
