@@ -17,6 +17,7 @@ const CASES: Record<string, ComponentType<CaseProps>> = {
   preuve: dynamic(() => import("./PreuveCase")),
   sisu: dynamic(() => import("./SisuCase")),
   prism: dynamic(() => import("./PrismCase")),
+  freelancehub: dynamic(() => import("./FreelancehubCase")),
 };
 
 // Projects without a bespoke design yet fall back to the shared template
