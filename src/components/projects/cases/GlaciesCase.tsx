@@ -45,7 +45,17 @@ export default function GlaciesCase({ project, next, total }: CaseProps) {
   useCaseScrollTop(project.slug);
   const root = useRef<HTMLElement>(null);
   const clockRef = useRef<HTMLSpanElement>(null);
+  const heroSvgRef = useRef<SVGSVGElement>(null);
   const [lens, setLens] = useState(50);
+
+  // Animated SVG costs style + layout every frame: only run the passengers while visible
+  useEffect(() => {
+    const svg = heroSvgRef.current;
+    if (!svg) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? svg.unpauseAnimations() : svg.pauseAnimations()));
+    io.observe(svg);
+    return () => io.disconnect();
+  }, []);
 
   useGSAP(
     () => {
@@ -64,8 +74,9 @@ export default function GlaciesCase({ project, next, total }: CaseProps) {
         scrollTrigger: { trigger: q(".gl-hero")[0], start: "top top", end: "bottom top", scrub: true },
       });
       // train runs the metro line
-      gsap.fromTo(q(".gl-train"), { left: "0%", top: "0%" }, {
-        left: "100%", top: "100%", ease: "none",
+      // carrier spans the track; 100% of its own size = the track length (either axis)
+      gsap.fromTo(q(".gl-train-carrier"), { xPercent: 0, yPercent: 0 }, {
+        xPercent: 100, yPercent: 100, ease: "none",
         scrollTrigger: { trigger: q(".gl-line")[0], start: "top 70%", end: "bottom 50%", scrub: true },
       });
       gsap.fromTo(q(".gl-line-fill"), { scaleX: 0, scaleY: 0 }, {
@@ -83,7 +94,7 @@ export default function GlaciesCase({ project, next, total }: CaseProps) {
 
       {/* ── Live map hero ── */}
       <section className="gl-hero relative min-h-screen overflow-hidden">
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <svg ref={heroSvgRef} className="absolute inset-0 h-full w-full" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
             <pattern id="gl-hex" width="34" height="30" patternUnits="userSpaceOnUse">
               <path d="M17 1 l15 8 v12 l-15 8 l-15 -8 v-12 z" fill="none" stroke={K.line} strokeWidth="1" />
@@ -171,7 +182,9 @@ export default function GlaciesCase({ project, next, total }: CaseProps) {
           {/* track (horizontal on desktop, vertical on phones) */}
           <div className="absolute left-[9px] top-0 bottom-0 w-[4px] md:left-0 md:right-0 md:top-[9px] md:bottom-auto md:h-[4px] md:w-auto rounded-full" style={{ backgroundColor: K.line }}>
             <div className="gl-line-fill absolute inset-0 origin-top md:origin-left rounded-full" style={{ backgroundColor: K.ice }} />
-            <div className="gl-train absolute -ml-[9px] -mt-[9px] md:-mt-[7px] h-[22px] w-[22px] md:h-[18px] md:w-[30px] rounded-full md:rounded-[6px] shadow-[0_0_18px_#7FDCF2]" style={{ backgroundColor: K.amber }} />
+            <div className="gl-train-carrier absolute inset-0 will-change-transform">
+              <div className="absolute left-0 top-0 -ml-[9px] -mt-[9px] md:-mt-[7px] h-[22px] w-[22px] md:h-[18px] md:w-[30px] rounded-full md:rounded-[6px] shadow-[0_0_18px_#7FDCF2]" style={{ backgroundColor: K.amber }} />
+            </div>
           </div>
           <ol className="relative grid gap-10 md:gap-6 md:grid-flow-col md:auto-cols-fr pl-10 md:pl-0">
             {project.steps.map((s, i) => (
