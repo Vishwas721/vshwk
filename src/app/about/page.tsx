@@ -47,6 +47,7 @@ export default function AboutPage() {
   const heroPinContainerRef = useRef<HTMLDivElement>(null);
   const heroSectionRef = useRef<HTMLElement>(null);
   const heroSpacerRef = useRef<HTMLDivElement>(null);
+  const heroShadeRef = useRef<HTMLDivElement>(null);
   const skillsWrapperRef = useRef<HTMLDivElement>(null);
   const skillsMatrixRef = useRef<HTMLElement>(null);
   const horizonSpacerRef = useRef<HTMLDivElement>(null);
@@ -67,30 +68,28 @@ export default function AboutPage() {
         return;
 
       // 1. The Hero "Z-Axis Depth Drop" (Delayed until user scrolls through the entire Hero)
-      gsap.fromTo(
-        heroSectionRef.current,
-        {
-          scale: 1,
-          borderRadius: "0rem",
-          filter: "brightness(1)",
-          transformOrigin: "center bottom",
+      // Darkening uses a black overlay at 40% (identical to brightness(0.6)) instead of
+      // animating a CSS filter, which repainted the whole full-screen hero every frame.
+      const depthDrop = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: heroPinContainerRef.current,
+          start: "bottom bottom",
+          end: "+=75vh",
+          pin: true,
+          pinSpacing: false,
+          scrub: true,
         },
-        {
-          scale: 0.85,
-          borderRadius: "3rem",
-          filter: "brightness(0.6)",
-          transformOrigin: "center bottom",
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroPinContainerRef.current,
-            start: "bottom bottom",
-            end: "+=75vh",
-            pin: true,
-            pinSpacing: false,
-            scrub: true,
-          },
-        }
+      });
+      depthDrop.fromTo(
+        heroSectionRef.current,
+        { scale: 1, borderRadius: "0rem", transformOrigin: "center bottom" },
+        { scale: 0.85, borderRadius: "3rem", transformOrigin: "center bottom" },
+        0
       );
+      if (heroShadeRef.current) {
+        depthDrop.fromTo(heroShadeRef.current, { opacity: 0 }, { opacity: 0.4 }, 0);
+      }
 
       // 2. "The Brutalist Horizon Wipe" ScrollTrigger Master Timeline
       if (horizonSpacerRef.current && horizonRef.current) {
@@ -195,6 +194,13 @@ export default function AboutPage() {
             ref={heroSectionRef}
             className="relative w-full min-h-screen px-6 sm:px-10 pt-[92px] pb-[92px] bg-[#f0efeb] overflow-hidden will-change-transform"
           >
+            {/* Depth-drop shade (animated opacity; replaces a brightness filter) */}
+            <div
+              ref={heroShadeRef}
+              className="pointer-events-none absolute inset-0 z-40 bg-black opacity-0"
+              aria-hidden="true"
+            />
+
             {/* Top Back Link */}
             <div className="relative z-30 mb-8 pt-4 pointer-events-auto">
               <Link
