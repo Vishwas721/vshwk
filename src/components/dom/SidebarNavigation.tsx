@@ -55,10 +55,11 @@ export default function SidebarNavigation() {
     () => {
       if (typeof document === "undefined") return;
 
+      // 0 → "max" (the real maximum scroll) rather than measuring <body>: body was
+      // measured before page pins added their scroll distance, so the % ran ahead
       const trigger = ScrollTrigger.create({
-        trigger: document.body,
-        start: "top top",
-        end: "bottom bottom",
+        start: 0,
+        end: "max",
         onUpdate: (self) => {
           updateScrollProgress(self.progress);
         },
