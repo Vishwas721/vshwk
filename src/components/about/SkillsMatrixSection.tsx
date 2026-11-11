@@ -293,6 +293,9 @@ const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>(
           {
             backgroundColor: "#E0F4E8",
             ease: "none",
+            // Don't apply this tween's start colour at load: it would override
+            // the cream of the first category until its own range is reached
+            immediateRender: false,
             scrollTrigger: {
               trigger: cat3Ref.current,
               start: "top 80%",
