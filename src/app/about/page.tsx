@@ -75,7 +75,10 @@ export default function AboutPage() {
         scrollTrigger: {
           trigger: heroPinContainerRef.current,
           start: "bottom bottom",
-          end: "+=75vh",
+          // ScrollTrigger doesn't understand "vh" in relative ends ("+=75vh" became
+          // 75px), so the pin released almost immediately; measure it explicitly.
+          end: () => `+=${window.innerHeight * 0.75}`,
+          invalidateOnRefresh: true,
           pin: true,
           pinSpacing: false,
           scrub: true,
