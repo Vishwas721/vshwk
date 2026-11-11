@@ -172,6 +172,9 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
 
     // ─── Hover In / Out Handlers ───
     const handleEventEnter = (event: EventItem) => {
+      // Hover-only effect: on touch screens a tap fires mouseenter with no
+      // mouseleave, which left the fixed black ticket stuck over the page
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
       setActiveTicket(event);
       setHoveredEventId(event.id);
 
