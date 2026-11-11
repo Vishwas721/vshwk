@@ -335,7 +335,10 @@ export default function AboutPage() {
         </div>
 
         {/* ─── Events & Hackathons Section: Hermès Orange (#F37021) Horizontal Marquee (z-25) ─── */}
-        <div className="relative w-full z-25">
+        {/* overflow-x-clip: the eclipse circle grows to ~3.3x the viewport width; clip it
+            sideways (it may still spill down into the certificates) so it can never
+            widen the page — mobile Safari shrinks wide pages to fit */}
+        <div className="relative w-full z-25 overflow-x-clip">
           <EventsHackathonsSection ref={eventsSectionRef} />
 
           {/* ─── The Eclipse Inversion: Expanding Black Geometric Void (z-30) ─── */}
