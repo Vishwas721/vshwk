@@ -179,6 +179,11 @@ export default function AboutPage() {
           ">-0.15"
         );
       }
+
+      // Triggers created earlier (scroll indicator, logo ink) were measured before
+      // these pins added their scroll distance; re-measure once everything exists
+      const refreshId = requestAnimationFrame(() => ScrollTrigger.refresh());
+      return () => cancelAnimationFrame(refreshId);
     },
     { scope: pageWrapperRef }
   );
