@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "lenis/react";
-import { EASE } from "@/lib/motion";
+import { EASE, EASE_COLOR } from "@/lib/motion";
 import { useUIStore } from "@/store/useUIStore";
 import { LiquidClip } from "@/lib/liquid/LiquidClip";
 
@@ -15,8 +15,14 @@ if (typeof window !== "undefined") {
 
 /** Navigate with the curtain from anywhere (e.g. non-link click handlers) */
 export const CURTAIN_EVENT = "vk:navigate";
-export function curtainNavigate(href: string) {
-  window.dispatchEvent(new CustomEvent(CURTAIN_EVENT, { detail: { href } }));
+type NavDetail = { href: string; from?: HTMLElement | null };
+/**
+ * `from`: an element that grows into the next page (shared-element morph):
+ * its box expands to fill the screen in its own colour, shifting to the
+ * destination's background, instead of the curtain rising from below.
+ */
+export function curtainNavigate(href: string, from?: HTMLElement | null) {
+  window.dispatchEvent(new CustomEvent<NavDetail>(CURTAIN_EVENT, { detail: { href, from } }));
 }
 
 // Background of each destination: the curtain *is* the next page's colour,
@@ -67,6 +73,7 @@ export default function PageCurtain() {
   const pending = useRef<{ path: string; hash: string } | null>(null);
   const busy = useRef(false);
   const clipRef = useRef<LiquidClip | null>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
   const setPageReady = useUIStore((s) => s.setPageReady);
   const setCurtainArrival = useUIStore((s) => s.setCurtainArrival);
   const lenisRef = useRef(lenis);
@@ -81,7 +88,7 @@ export default function PageCurtain() {
     const clip = new LiquidClip(curtain, { shape: curtainShape, amp: 16, surge: 40, seed: 0.7 });
     clipRef.current = clip;
 
-    const go = (href: string) => {
+    const go = (href: string, from?: HTMLElement | null) => {
       if (busy.current) return;
       const url = new URL(href, window.location.href);
       if (url.origin !== window.location.origin) {
@@ -95,12 +102,45 @@ export default function PageCurtain() {
       }
       busy.current = true;
       pending.current = { path: url.pathname, hash: url.hash };
-      curtain.style.backgroundColor = routeBg(url.pathname);
+      const bg = routeBg(url.pathname);
+      curtain.style.backgroundColor = bg;
       curtain.style.pointerEvents = "auto";
       lenisRef.current?.stop();
 
+      tlRef.current?.kill();
       const tl = gsap.timeline();
-      tl.fromTo(clip, { progress: 0 }, { progress: 1, duration: 1.0, ease: EASE }, 0);
+      tlRef.current = tl;
+      const box = from?.getBoundingClientRect();
+      if (from && box && box.width > 0 && box.bottom > 0 && box.top < window.innerHeight) {
+        // Shared-element morph: the source's box grows to the full screen,
+        // its colour shifting into the destination's background on the way
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const cs = getComputedStyle(from);
+        // Untransformed size around the on-screen centre: a tilted card starts
+        // as its own straightened shape, not its larger bounding box
+        const cx = box.left + box.width / 2;
+        const cy = box.top + box.height / 2;
+        const hw = from.offsetWidth / 2;
+        const hh = from.offsetHeight / 2;
+        const m = {
+          t: cy - hh,
+          r: W - (cx + hw),
+          b: H - (cy + hh),
+          l: cx - hw,
+          radius: parseFloat(cs.borderTopLeftRadius) || 0,
+        };
+        const paint = () => {
+          curtain.style.clipPath = `inset(${m.t}px ${m.r}px ${m.b}px ${m.l}px round ${m.radius}px)`;
+        };
+        curtain.style.backgroundColor = cs.backgroundColor;
+        paint();
+        tl.to(m, { t: 0, r: 0, b: 0, l: 0, radius: 0, duration: 1.0, ease: EASE, onUpdate: paint }, 0);
+        // the card's own colour leads the growth, then it becomes the page
+        tl.to(curtain, { backgroundColor: bg, duration: 0.55, ease: EASE_COLOR }, 0.3);
+      } else {
+        tl.fromTo(clip, { progress: 0 }, { progress: 1, duration: 1.0, ease: EASE }, 0);
+      }
 
       // Desktop: the current page sinks back as the curtain rises
       const page = document.querySelector<HTMLElement>("[data-page-push]");
@@ -130,7 +170,10 @@ export default function PageCurtain() {
       e.preventDefault();
       go(url.href);
     };
-    const onEvent = (e: Event) => go((e as CustomEvent<{ href: string }>).detail.href);
+    const onEvent = (e: Event) => {
+      const d = (e as CustomEvent<NavDetail>).detail;
+      go(d.href, d.from);
+    };
 
     document.addEventListener("click", onClick, true);
     window.addEventListener(CURTAIN_EVENT, onEvent);
@@ -154,6 +197,9 @@ export default function PageCurtain() {
         l?.scrollTo(0, { immediate: true, force: true });
         const page = document.querySelector<HTMLElement>("[data-page-push]");
         if (page) gsap.set(page, { clearProps: "transform,transformOrigin,borderRadius,overflow" });
+        // Stop the cover's tweens first so none repaints it after this
+        tlRef.current?.kill();
+        tlRef.current = null;
         if (clipRef.current) clipRef.current.progress = 0;
         curtain.style.pointerEvents = "none";
         l?.start();

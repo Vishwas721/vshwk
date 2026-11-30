@@ -208,8 +208,10 @@ export default function FloatingProjectsSection() {
             onPointerDown={() => {
               draggedRef.current = false;
             }}
-            onClick={() => {
-              if (!draggedRef.current) curtainNavigate(projectHref(card.project.slug));
+            onClick={(e) => {
+              // The card's colour panel grows into the case study page
+              const panel = (e.currentTarget as HTMLElement).querySelector<HTMLElement>("[data-morph]");
+              if (!draggedRef.current) curtainNavigate(projectHref(card.project.slug), panel);
             }}
             initial={{ rotate: card.rotate }}
             whileHover={{ scale: 1.05, rotate: 0, zIndex: 50, cursor: "grab" }}
@@ -219,7 +221,8 @@ export default function FloatingProjectsSection() {
             tabIndex={0}
             aria-label={`${card.project.name} case study`}
             onKeyDown={(e) => {
-              if (e.key === "Enter") curtainNavigate(projectHref(card.project.slug));
+              if (e.key === "Enter")
+                curtainNavigate(projectHref(card.project.slug), e.currentTarget.querySelector<HTMLElement>("[data-morph]"));
             }}
             style={
               {
@@ -251,6 +254,7 @@ export default function FloatingProjectsSection() {
               {/* Project motif peeking from the corner */}
               <span
                 className="pointer-events-none absolute top-[14px] right-[14px] w-[78px] h-[78px] md:w-[92px] md:h-[92px] rounded-[10px] overflow-hidden transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3"
+                data-morph
                 style={{ backgroundColor: card.project.theme.bg }}
                 aria-hidden="true"
               >
