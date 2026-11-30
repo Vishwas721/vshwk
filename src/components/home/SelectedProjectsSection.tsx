@@ -180,6 +180,8 @@ function TactileStackDrawer({ stack, slug, onOpenCaseFile }: TactileStackDrawerP
         </button>
         <Link
           href={projectHref(slug)}
+          data-morph
+          data-morph-color="#2d2a26"
           className="rounded-full bg-[#2d2a26] border border-[#2d2a26] px-4 py-1.5 uppercase text-xs tracking-widest text-white hover:bg-transparent hover:text-[#2d2a26] transition-colors font-mono pointer-events-auto"
         >
           VIEW CASE STUDY →
@@ -384,6 +386,8 @@ function CaseFileDrawer({ slug, onClose }: CaseFileDrawerProps) {
                 <Link
                   href={projectHref(project.slug)}
                   onClick={onClose}
+                  data-morph
+                  data-morph-color="#ffffff"
                   className="group inline-flex items-center justify-between gap-6 rounded-full bg-white px-6 py-4 font-mono text-[12px] tracking-[0.15em] uppercase text-[#2d2a26] transition-transform hover:-translate-y-0.5"
                 >
                   READ THE CASE STUDY

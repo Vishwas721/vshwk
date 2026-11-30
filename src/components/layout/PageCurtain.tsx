@@ -133,7 +133,8 @@ export default function PageCurtain() {
         const paint = () => {
           curtain.style.clipPath = `inset(${m.t}px ${m.r}px ${m.b}px ${m.l}px round ${m.radius}px)`;
         };
-        curtain.style.backgroundColor = cs.backgroundColor;
+        // data-morph-color: for sources whose own colour changes on hover
+        curtain.style.backgroundColor = from.dataset.morphColor || cs.backgroundColor;
         paint();
         tl.to(m, { t: 0, r: 0, b: 0, l: 0, radius: 0, duration: 1.0, ease: EASE, onUpdate: paint }, 0);
         // the card's own colour leads the growth, then it becomes the page
@@ -168,7 +169,8 @@ export default function PageCurtain() {
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin) return;
       e.preventDefault();
-      go(url.href);
+      // Links marked data-morph grow into the next page themselves
+      go(url.href, a.dataset.morph !== undefined ? a : null);
     };
     const onEvent = (e: Event) => {
       const d = (e as CustomEvent<NavDetail>).detail;
