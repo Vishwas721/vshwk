@@ -169,18 +169,20 @@ export default function AboutPage() {
           duration: 1,
         });
 
-        // Staggered reveal of certificates content
-        eclipseTl.to(
-          revealItems,
-          {
-            opacity: 1,
-            y: 0,
-            stagger: 0.1,
-            ease: EASE,
-            duration: 0.8,
+        // Certificates rise in once, on their own clock, as the black takes over
+        // (scrubbing them made the list half-visible whenever scrolling paused)
+        gsap.to(revealItems, {
+          opacity: 1,
+          y: 0,
+          stagger: 0.08,
+          ease: EASE,
+          duration: 1.0,
+          scrollTrigger: {
+            trigger: certsSectionRef.current,
+            start: "top 30%",
+            once: true,
           },
-          ">-0.15"
-        );
+        });
       }
 
       // Triggers created earlier (scroll indicator, logo ink) were measured before
