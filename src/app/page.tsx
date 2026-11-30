@@ -178,7 +178,7 @@ export default function Home() {
         {/* ─── Hero Section ─── */}
         <section ref={heroRef} className="relative w-full min-h-screen z-0">
           {/* ─── Background Blobs Layer (Z-Index: 0, securely behind typography & card) ─── */}
-          <div className="absolute inset-0 pointer-events-none z-0 overflow-visible">
+          <div data-liquid-cursor className="absolute inset-0 pointer-events-none z-0 overflow-visible">
             {/* Draws the two bubbles below as one liquid (they become invisible anchors) */}
             <LiquidLayer className="z-[1]" />
             {/* Small bubble: hero-bg-circle-01 (palette secondary) */}

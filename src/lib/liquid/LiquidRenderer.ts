@@ -1,17 +1,28 @@
 /**
- * LiquidRenderer — draws up to MAX_BLOBS palette blobs as one liquid.
+ * LiquidRenderer — draws palette blobs as one messy, living liquid.
  *
- * Each blob is a circle (centre + radius, in canvas pixels) whose edge
- * undulates slowly. Blobs merge with a smooth union, so where two meet a
- * soft neck forms instead of a hard overlap. The edge also bulges toward the
- * cursor and wobbles harder (and stretches) with scroll speed.
+ * Every blob is a circle whose edge is churned by flowing noise (not tidy
+ * waves), so the outline ripples, bulges and drifts the way a liquid does.
+ * Blobs melt into each other with a wide smooth union: bridges stretch
+ * between them before they touch. The edge is dragged toward the cursor,
+ * and fast scrolling squashes, stretches and agitates everything.
+ *
+ * Small "droplets" (cursor trail) use the same field, so they merge into the
+ * big shapes when they come close.
  *
  * Plain WebGL 1 with one full-screen triangle: no scene graph, no textures.
  */
 
-export const MAX_BLOBS = 4;
+export const MAX_BLOBS = 8;
 
-export type Blob = { x: number; y: number; r: number; color: [number, number, number] };
+export type Blob = {
+  x: number;
+  y: number;
+  r: number;
+  color: [number, number, number];
+  /** How much noisy churn the edge gets (0 = calm droplet, 1 = full) */
+  mess?: number;
+};
 
 export type LiquidFrame = {
   blobs: Blob[];
@@ -38,47 +49,80 @@ uniform vec2 uMouse;
 uniform float uPull;
 uniform float uVel;
 uniform int uCount;
-uniform vec3 uBlob[${MAX_BLOBS}];
+uniform vec4 uBlob[${MAX_BLOBS}];
 uniform vec3 uCol[${MAX_BLOBS}];
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+// Two octaves, roughly -1..1: big soft lobes, no fine grain
+float fbm(vec2 p) {
+  float v = noise(p) * 0.66 + noise(p * 2.03 + 17.1) * 0.34;
+  return (v - 0.5) * 2.4;
+}
 
 float smin(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
   return mix(b, a, h) - k * h * (1.0 - h);
 }
 
-// Slow, seamless edge undulation from a few angular waves
-float wobble(vec2 q, float ph) {
-  float a = atan(q.y, q.x);
-  return sin(3.0 * a + uTime * 0.9 + ph) * 0.5
-       + sin(5.0 * a - uTime * 1.3 + ph * 2.0) * 0.3
-       + sin(2.0 * a + uTime * 0.6 + ph * 3.0) * 0.2;
-}
-
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   float aa = 1.0 * uDpr;
   float speed = abs(uVel);
-  float sigma = 170.0 * uDpr;
+  float t = uTime;
+
+  // Cursor drag: a wide gaussian reach plus a tighter tip
   vec2 m = p - uMouse;
-  float pull = uPull * exp(-dot(m, m) / (sigma * sigma));
+  float mm = dot(m, m);
+  float s1 = 230.0 * uDpr;
+  float s2 = 90.0 * uDpr;
+  float pull = uPull * (0.65 * exp(-mm / (s1 * s1)) + 0.35 * exp(-mm / (s2 * s2)));
 
   float dU = 1e5;
   float best = 1e5;
   vec3 nearest = vec3(0.0);
   float ds[${MAX_BLOBS}];
+  float k = 130.0 * uDpr;
 
   for (int i = 0; i < ${MAX_BLOBS}; i++) {
     ds[i] = 1e5;
     if (i >= uCount) break;
-    vec3 b = uBlob[i];
+    vec4 b = uBlob[i];
     vec2 q = p - b.xy;
-    // Fast scrolling stretches the liquid along the scroll direction
-    q.y /= 1.0 + speed * 0.07;
-    float amp = min(b.z * 0.025, 24.0 * uDpr) * (1.0 + speed * 2.2);
-    float d = length(q) - b.z + amp * wobble(q, float(i) * 1.7);
+    // Scroll squash & stretch: taller and thinner the faster it moves
+    q.y /= 1.0 + speed * 0.22;
+    q.x *= 1.0 + speed * 0.08;
+    float len = length(q);
+    float d = len - b.z;
+
+    float amp = min(b.z * 0.14, 75.0 * uDpr) * (1.0 + speed * 1.8) * b.w;
+    // Noise only near the edge (big speed-up for everything far from it)
+    if (amp > 0.0 && abs(d) < amp * 2.5 + k + uPull) {
+      vec2 dir = q / max(len, 1.0);
+      float seed = float(i) * 7.31;
+      // Sample along the outline so the edge churns, never sprouts islands
+      vec2 np = dir * (b.z / (300.0 * uDpr)) + vec2(t * 0.38 + seed, -t * 0.29);
+      // big slow lobes + a lively ripple riding on them
+      float n = fbm(np) + 0.18 * fbm(np * 2.6 - vec2(t * 1.1, seed));
+      // slow breathing of the whole shape
+      n += 0.25 * sin(t * 0.7 + seed);
+      d += amp * n;
+    } else if (b.w <= 0.0) {
+      d += 0.08 * b.z * sin(atan(q.y, q.x) * 3.0 + t * 3.0 + float(i));
+    }
     d -= pull;
     ds[i] = d;
-    dU = (i == 0) ? d : smin(dU, d, 70.0 * uDpr);
+    dU = (i == 0) ? d : smin(dU, d, k);
     if (d < best) { best = d; nearest = uCol[i]; }
   }
 
@@ -111,7 +155,7 @@ export class LiquidRenderer {
   private prog: WebGLProgram | null = null;
   private buf: WebGLBuffer | null = null;
   private u: Record<string, WebGLUniformLocation | null> = {};
-  private blobBuf = new Float32Array(MAX_BLOBS * 3);
+  private blobBuf = new Float32Array(MAX_BLOBS * 4);
   private colBuf = new Float32Array(MAX_BLOBS * 3);
   readonly dpr: number;
 
@@ -171,7 +215,7 @@ export class LiquidRenderer {
     const n = Math.min(f.blobs.length, MAX_BLOBS);
     for (let i = 0; i < n; i++) {
       const b = f.blobs[i];
-      this.blobBuf.set([b.x * d, b.y * d, b.r * d], i * 3);
+      this.blobBuf.set([b.x * d, b.y * d, b.r * d, b.mess ?? 1], i * 4);
       this.colBuf.set(b.color, i * 3);
     }
     gl.viewport(0, 0, c.width, c.height);
@@ -183,9 +227,14 @@ export class LiquidRenderer {
     gl.uniform1f(this.u.uPull, f.pull * d);
     gl.uniform1f(this.u.uVel, f.velocity);
     gl.uniform1i(this.u.uCount, n);
-    gl.uniform3fv(this.u.uBlob, this.blobBuf);
+    gl.uniform4fv(this.u.uBlob, this.blobBuf);
     gl.uniform3fv(this.u.uCol, this.colBuf);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  /** Clears the canvas (nothing to draw) */
+  clear() {
+    this.gl.clear(this.gl.COLOR_BUFFER_BIT);
   }
 
   // Free GPU objects but keep the context: React may mount again on the same

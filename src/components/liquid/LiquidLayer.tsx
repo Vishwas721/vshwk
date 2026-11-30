@@ -65,6 +65,16 @@ export default function LiquidLayer({ className = "", fixed = false }: { classNa
     };
     canvas.addEventListener("webglcontextlost", onLost);
 
+    // Hosts marked data-liquid-cursor grow a trail of droplets behind the
+    // cursor; they merge into the shapes when they get close
+    const droplets = fine && !reduced && host.hasAttribute("data-liquid-cursor");
+    const TRAIL = [
+      { f: 0.42, r: 30 },
+      { f: 0.26, r: 23 },
+      { f: 0.17, r: 17 },
+      { f: 0.11, r: 12 },
+    ].map((d) => ({ ...d, x: -1e4, y: -1e4, cur: 0 }));
+
     let clock = 0;
     const blobs: Blob[] = [];
     const tick = (_t: number, deltaMs: number) => {
@@ -94,12 +104,43 @@ export default function LiquidLayer({ className = "", fixed = false }: { classNa
       const inst = Math.min(Math.hypot(dx, dy), 80);
       mouse.speed += (inst - mouse.speed) * 0.08;
 
+      const mx = mouse.x - box.left;
+      const my = mouse.y - box.top;
+      if (droplets && blobs.length) {
+        const inside = mx > -40 && my > -40 && mx < box.width + 40 && my < box.height + 40;
+        // Droplets wear the colour of the shape nearest to the cursor
+        let near = blobs[0];
+        let nd = Infinity;
+        for (const b of blobs) {
+          const d = Math.hypot(mx - b.x, my - b.y) - b.r;
+          if (d < nd) {
+            nd = d;
+            near = b;
+          }
+        }
+        TRAIL.forEach((d, i) => {
+          const lead = i === 0 ? { x: mx, y: my } : TRAIL[i - 1];
+          if (d.x < -9e3) {
+            d.x = lead.x;
+            d.y = lead.y;
+          }
+          d.x += (lead.x - d.x) * d.f;
+          d.y += (lead.y - d.y) * d.f;
+          // swell a little with speed, vanish when the cursor leaves
+          const target = inside ? d.r * (1 + Math.min(mouse.speed, 40) / 50) : 0;
+          d.cur += (target - d.cur) * 0.12;
+          if (d.cur > 0.5 && blobs.length < MAX_BLOBS) {
+            blobs.push({ x: d.x, y: d.y, r: d.cur, color: near.color, mess: 0 });
+          }
+        });
+      }
+
       renderer.render({
         blobs,
         time: clock,
-        mouse: [mouse.x - box.left, mouse.y - box.top],
-        // A gentle constant reach toward the cursor, stronger while it moves
-        pull: fine && !reduced ? 10 + mouse.speed * 0.9 : 0,
+        mouse: [mx, my],
+        // The edge always leans toward the cursor and is dragged out while it moves
+        pull: fine && !reduced ? Math.min(28 + mouse.speed * 3.2, 170) : 0,
         velocity: reduced ? 0 : scrollVelocityNorm(),
       });
     };
