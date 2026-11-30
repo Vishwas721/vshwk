@@ -564,6 +564,7 @@ export default function Sidebar() {
                   >
                     {/* Thumbnail: 180x180 with 14px border radius — the project's own motif */}
                     <span
+                      data-morph
                       className="relative flex-shrink-0 w-[180px] h-[180px] mr-[20px] rounded-[14px] overflow-hidden max-[767px]:w-[28.67vw] max-[767px]:h-[28.67vw] max-[767px]:rounded-[4px]"
                       style={{ backgroundColor: item.theme.bg }}
                     >

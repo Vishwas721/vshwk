@@ -169,8 +169,9 @@ export default function PageCurtain() {
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin) return;
       e.preventDefault();
-      // Links marked data-morph grow into the next page themselves
-      go(url.href, a.dataset.morph !== undefined ? a : null);
+      // A link marked data-morph (or its data-morph child, e.g. a thumbnail)
+      // grows into the next page
+      go(url.href, a.dataset.morph !== undefined ? a : a.querySelector<HTMLElement>("[data-morph]"));
     };
     const onEvent = (e: Event) => {
       const d = (e as CustomEvent<NavDetail>).detail;
