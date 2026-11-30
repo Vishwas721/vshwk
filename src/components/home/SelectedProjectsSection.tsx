@@ -8,6 +8,7 @@ import { getProject, projectHref } from "@/data/projects";
 import { motion, AnimatePresence } from "framer-motion";
 import gsap from "gsap";
 import { EASE, EASE_BEZIER } from "@/lib/motion";
+import { LiquidClip, growingCircle } from "@/lib/liquid/LiquidClip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
@@ -463,6 +464,7 @@ const SelectedProjectsSection = forwardRef<
       const p2 = p2Ref.current;
       const p3 = p3Ref.current;
       const exitWipe = exitWipeRef.current;
+      const clips: LiquidClip[] = [];
 
       // ─── Master Continuous Timeline with Unified Bubble Wipes ───
       // Intro title rises in as the pinned section scrolls into view
@@ -476,11 +478,11 @@ const SelectedProjectsSection = forwardRef<
       }
 
       if (masterWrapper && p1 && p2 && p3 && exitWipe) {
-        // Initial setup: all project layers start hidden in center
-        gsap.set([p1, p2, p3, exitWipe], {
-          clipPath: "circle(0% at 50% 50%)",
-          WebkitClipPath: "circle(0% at 50% 50%)",
-        });
+        // Each layer is revealed by a liquid circle growing from the centre
+        const [w1, w2, w3, wExit] = [p1, p2, p3, exitWipe].map(
+          (el, i) => new LiquidClip(el, { shape: growingCircle, amp: 20, surge: 26, seed: i * 1.9 })
+        );
+        clips.push(w1, w2, w3, wExit);
 
         // Initialize titles & metadata
         [0, 1, 2].forEach((idx) => {
@@ -527,10 +529,9 @@ const SelectedProjectsSection = forwardRef<
 
         // ─── 1. Blue About -> Project 1 (SummAID) Breathing Bubble Wipe ───
         masterTl.to(
-          p1,
+          w1,
           {
-            clipPath: "circle(150% at 50% 50%)",
-            WebkitClipPath: "circle(150% at 50% 50%)",
+            progress: 1,
             ease: EASE,
             duration: 1.0,
           },
@@ -553,10 +554,9 @@ const SelectedProjectsSection = forwardRef<
 
         // ─── 2. SummAID -> Project 2 (Privex) Breathing Bubble Wipe (Exact Match) ───
         masterTl.to(
-          p2,
+          w2,
           {
-            clipPath: "circle(150% at 50% 50%)",
-            WebkitClipPath: "circle(150% at 50% 50%)",
+            progress: 1,
             ease: EASE,
             duration: 1.0,
           },
@@ -579,10 +579,9 @@ const SelectedProjectsSection = forwardRef<
 
         // ─── 3. Privex -> Project 3 (NagarikOne) Breathing Bubble Wipe (Exact Match) ───
         masterTl.to(
-          p3,
+          w3,
           {
-            clipPath: "circle(150% at 50% 50%)",
-            WebkitClipPath: "circle(150% at 50% 50%)",
+            progress: 1,
             ease: EASE,
             duration: 1.0,
           },
@@ -605,10 +604,9 @@ const SelectedProjectsSection = forwardRef<
 
         // ─── 4. Step 4: Final Exit Wipe into Marquee Section (#F0EFEB Beige) ───
         masterTl.to(
-          exitWipe,
+          wExit,
           {
-            clipPath: "circle(150% at 50% 50%)",
-            WebkitClipPath: "circle(150% at 50% 50%)",
+            progress: 1,
             ease: EASE,
             duration: 0.8,
           },
@@ -616,6 +614,7 @@ const SelectedProjectsSection = forwardRef<
         );
         masterTl.addLabel("exit");
       }
+      return () => clips.forEach((c) => c.kill());
     },
     { scope: containerRef }
   );
