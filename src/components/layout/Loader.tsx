@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { EASE } from "@/lib/motion";
 import { useGSAP } from "@gsap/react";
 import { useUIStore } from "@/store/useUIStore";
+import LiquidLayer from "@/components/liquid/LiquidLayer";
 
 export default function Loader() {
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -86,16 +87,20 @@ export default function Loader() {
       {/* This visit's palette bubbles (they fill up with the counter) */}
       <div
         ref={smallRef}
+        data-liquid
         className="absolute left-[58%] top-[34%] h-[52vmin] w-[52vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--pal-secondary)]"
         style={{ transform: "scale(0)" }}
         aria-hidden="true"
       />
       <div
         ref={bigRef}
+        data-liquid
         className="absolute left-1/2 top-1/2 h-[72vmin] w-[72vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--pal-primary)]"
         style={{ transform: "scale(0)" }}
         aria-hidden="true"
       />
+      {/* The two bubbles fill up as one liquid */}
+      <LiquidLayer />
 
       {/* Top micro-indicator */}
       <div
