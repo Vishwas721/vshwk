@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,6 +8,7 @@ import { useGSAP } from "@gsap/react";
 import { useCoarsePointer } from "@/hooks/useCoarsePointer";
 import { PROJECTS, FEATURED_SLUGS, projectHref } from "@/data/projects";
 import ProjectMotif from "@/components/projects/ProjectMotif";
+import { curtainNavigate } from "@/components/layout/PageCurtain";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -56,7 +56,6 @@ export default function FloatingProjectsSection() {
   const line2Ref = useRef<HTMLDivElement>(null);
   // Touch devices: dragging would lock page scroll over the cards
   const isCoarsePointer = useCoarsePointer();
-  const router = useRouter();
   // A drag must not count as a click that opens the case study
   const draggedRef = useRef(false);
   // Card motifs rest on a still frame and only animate while hovered (mouse);
@@ -210,7 +209,7 @@ export default function FloatingProjectsSection() {
               draggedRef.current = false;
             }}
             onClick={() => {
-              if (!draggedRef.current) router.push(projectHref(card.project.slug));
+              if (!draggedRef.current) curtainNavigate(projectHref(card.project.slug));
             }}
             initial={{ rotate: card.rotate }}
             whileHover={{ scale: 1.05, rotate: 0, zIndex: 50, cursor: "grab" }}
@@ -220,7 +219,7 @@ export default function FloatingProjectsSection() {
             tabIndex={0}
             aria-label={`${card.project.name} case study`}
             onKeyDown={(e) => {
-              if (e.key === "Enter") router.push(projectHref(card.project.slug));
+              if (e.key === "Enter") curtainNavigate(projectHref(card.project.slug));
             }}
             style={
               {

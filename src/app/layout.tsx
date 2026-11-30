@@ -9,6 +9,7 @@ import Sidebar from "@/components/layout/Sidebar";
 import SidebarNavigation from "@/components/dom/SidebarNavigation";
 import PagePushWrapper from "@/components/layout/PagePushWrapper";
 import Loader from "@/components/layout/Loader";
+import PageCurtain from "@/components/layout/PageCurtain";
 import { paletteInitScript } from "@/lib/palettes";
 
 const sidebarTitle = localFont({
@@ -53,6 +54,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PagePushWrapper>
             {children}
           </PagePushWrapper>
+          {/* Route transition used by every internal link */}
+          <PageCurtain />
         </SmoothScrollProvider>
         <SidebarNavigation />
         <Sidebar />

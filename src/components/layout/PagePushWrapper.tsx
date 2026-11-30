@@ -69,6 +69,7 @@ export default function PagePushWrapper({ children }: PagePushWrapperProps) {
   return (
     <div
       ref={containerRef}
+      data-page-push
       className="relative w-full min-h-screen bg-[#f0efeb]"
     >
       {children}

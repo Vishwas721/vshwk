@@ -10,6 +10,9 @@ interface UIState {
   /** True once the loader / page curtain starts uncovering the page: entrances play then */
   isPageReady: boolean;
   setPageReady: (ready: boolean) => void;
+  /** True when the current page was reached through the page curtain */
+  curtainArrival: boolean;
+  setCurtainArrival: (v: boolean) => void;
   isTransitioning: boolean;
   transitionTarget: string | null;
   setAppLoaded: (loaded?: boolean) => void;
@@ -26,6 +29,8 @@ export const useUIStore = create<UIState>((set) => ({
   isAppLoaded: false,
   isPageReady: false,
   setPageReady: (ready) => set({ isPageReady: ready }),
+  curtainArrival: false,
+  setCurtainArrival: (v) => set({ curtainArrival: v }),
   isTransitioning: false,
   transitionTarget: null,
   setAppLoaded: (loaded = true) => set({ isAppLoaded: loaded }),

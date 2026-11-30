@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { EASE } from "@/lib/motion";
 import { mouseCoordinator } from "@/lib/mouseCoordinator";
 import { useUIStore } from "@/store/useUIStore";
+import { curtainNavigate } from "@/components/layout/PageCurtain";
 
 /**
  * FloatingCard — Pink card with 3D mouse-tilt effect.
@@ -104,13 +105,9 @@ export default function FloatingCard({ className = "", style }: FloatingCardProp
     };
   }, [isPageReady]);
 
-  const startTransition = useUIStore((state) => state.startTransition);
-  const isTransitioning = useUIStore((state) => state.isTransitioning);
-
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (isTransitioning) return;
-    startTransition("/about");
+    curtainNavigate("/about");
   };
 
   return (

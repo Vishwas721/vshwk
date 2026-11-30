@@ -67,6 +67,11 @@ export default function Home() {
         force3D: true,
       });
 
+      // Arriving through the page curtain (cream): the big bubble grows back in too
+      if (useUIStore.getState().curtainArrival && blueParallaxRef.current) {
+        gsap.set(blueParallaxRef.current, { scale: 0, transformOrigin: "50% 30%" });
+      }
+
       // Small bubble and headline lines wait hidden; they play once the page is uncovered (effect below)
       if (!useUIStore.getState().isPageReady) {
         gsap.set(yellowCircle, { scale: 0 });
@@ -111,6 +116,9 @@ export default function Home() {
     const yellowCircle = yellowCircleRef.current;
     if (!yellowCircle || !isPageReady) return;
     const tl = gsap.timeline();
+    if (useUIStore.getState().curtainArrival && blueParallaxRef.current) {
+      tl.to(blueParallaxRef.current, { scale: 1, duration: 1.2, ease: EASE }, 0);
+    }
     tl.to(yellowCircle, { scale: 1, duration: 1.2, ease: EASE }, 0.2);
     // Masked line reveal: the line rises in 1.0s while its tilt settles over 2.0s
     heroRef.current?.querySelectorAll<HTMLElement>(".hero-mask").forEach((mask) => {
