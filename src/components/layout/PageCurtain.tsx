@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "lenis/react";
 import { EASE } from "@/lib/motion";
 import { useUIStore } from "@/store/useUIStore";
+import { LiquidClip } from "@/lib/liquid/LiquidClip";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -38,8 +39,12 @@ const routeBg = (path: string) => {
   return (m && CASE_BG[m[1]]) || "#f0efeb";
 };
 
-const HIDDEN = (w: number) => `ellipse(${w}% 100% at 50% 200%)`;
-const COVER = (w: number) => `ellipse(${w}% 100% at 50% 50%)`;
+// The curtain is a wide ellipse rising from below the screen to its centre
+// (70% of the width wide on desktop, 130% on phones); its edge is liquid.
+const curtainShape = (p: number, w: number, h: number) => {
+  const wide = w < 768 ? 1.3 : 0.7;
+  return { cx: w / 2, cy: h * (2 - 1.5 * p), rx: w * wide, ry: h };
+};
 
 /**
  * PageCurtain — the route transition used everywhere.
@@ -61,6 +66,7 @@ export default function PageCurtain() {
   const curtainRef = useRef<HTMLDivElement>(null);
   const pending = useRef<{ path: string; hash: string } | null>(null);
   const busy = useRef(false);
+  const clipRef = useRef<LiquidClip | null>(null);
   const setPageReady = useUIStore((s) => s.setPageReady);
   const setCurtainArrival = useUIStore((s) => s.setCurtainArrival);
   const lenisRef = useRef(lenis);
@@ -72,7 +78,8 @@ export default function PageCurtain() {
     const curtain = curtainRef.current;
     if (!curtain) return;
     const mobile = () => window.matchMedia("(max-width: 767px)").matches;
-    gsap.set(curtain, { clipPath: HIDDEN(mobile() ? 130 : 70) });
+    const clip = new LiquidClip(curtain, { shape: curtainShape, amp: 16, surge: 40, seed: 0.7 });
+    clipRef.current = clip;
 
     const go = (href: string) => {
       if (busy.current) return;
@@ -88,13 +95,12 @@ export default function PageCurtain() {
       }
       busy.current = true;
       pending.current = { path: url.pathname, hash: url.hash };
-      const w = mobile() ? 130 : 70;
       curtain.style.backgroundColor = routeBg(url.pathname);
       curtain.style.pointerEvents = "auto";
       lenisRef.current?.stop();
 
       const tl = gsap.timeline();
-      tl.fromTo(curtain, { clipPath: HIDDEN(w) }, { clipPath: COVER(w), duration: 1.0, ease: EASE }, 0);
+      tl.fromTo(clip, { progress: 0 }, { progress: 1, duration: 1.0, ease: EASE }, 0);
 
       // Desktop: the current page sinks back as the curtain rises
       const page = document.querySelector<HTMLElement>("[data-page-push]");
@@ -129,6 +135,7 @@ export default function PageCurtain() {
     document.addEventListener("click", onClick, true);
     window.addEventListener(CURTAIN_EVENT, onEvent);
     return () => {
+      clip.kill();
       document.removeEventListener("click", onClick, true);
       window.removeEventListener(CURTAIN_EVENT, onEvent);
     };
@@ -147,8 +154,7 @@ export default function PageCurtain() {
         l?.scrollTo(0, { immediate: true, force: true });
         const page = document.querySelector<HTMLElement>("[data-page-push]");
         if (page) gsap.set(page, { clearProps: "transform,transformOrigin,borderRadius,overflow" });
-        const mobile = window.matchMedia("(max-width: 767px)").matches;
-        gsap.set(curtain, { clipPath: HIDDEN(mobile ? 130 : 70) });
+        if (clipRef.current) clipRef.current.progress = 0;
         curtain.style.pointerEvents = "none";
         l?.start();
         ScrollTrigger.refresh();
@@ -169,7 +175,7 @@ export default function PageCurtain() {
       ref={curtainRef}
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9990]"
-      style={{ clipPath: HIDDEN(70) }}
+      style={{ clipPath: "circle(0px at 50% 50%)" }}
     />
   );
 }
