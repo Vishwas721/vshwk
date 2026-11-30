@@ -45,7 +45,7 @@ export default function PreuveCase({ project, next, total }: CaseProps) {
       gsap.from(q(".pv-char"), { opacity: 0, duration: 0.01, stagger: 0.09, delay: 0.4 });
       gsap.from(q(".pv-confidential"), { scale: 2.4, opacity: 0, rotate: -30, duration: 0.5, ease: "back.out(2)", delay: 1.3 });
       // string draws between pinned cards
-      gsap.fromTo(q(".pv-string"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: q(".pv-board")[0], start: "top 70%", end: "bottom 60%", scrub: true } });
+      gsap.fromTo(q(".pv-string"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: q(".pv-board")[0], start: "top 70%", end: "bottom 60%", scrub: 0.5 } });
       gsap.from(q(".pv-card"), { y: -30, opacity: 0, rotate: 0, duration: 0.6, ease: "back.out(1.6)", stagger: 0.1, scrollTrigger: { trigger: q(".pv-board")[0], start: "top 75%", once: true } });
       // stamps slam
       q(".pv-stamp").forEach((el) => {

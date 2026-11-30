@@ -36,7 +36,7 @@ export default function ContactSection() {
               trigger: sectionRef.current,
               start: "top bottom", // Starts exactly when the top of the footer hits the bottom of the screen
               end: "center center", // Reaches full size when the footer is centered
-              scrub: true, // Ties the bubble's growth directly to the scroll wheel
+              scrub: 0.8, // grows with the wheel, settling a beat behind it
             },
           }
         );

@@ -471,7 +471,7 @@ const SelectedProjectsSection = forwardRef<
           yPercent: 110,
           ease: "none",
           stagger: 0.08,
-          scrollTrigger: { trigger: masterWrapper, start: "top 85%", end: "top 15%", scrub: true },
+          scrollTrigger: { trigger: masterWrapper, start: "top 85%", end: "top 15%", scrub: 0.8 },
         });
       }
 

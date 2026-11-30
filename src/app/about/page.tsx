@@ -80,7 +80,7 @@ export default function AboutPage() {
           invalidateOnRefresh: true,
           pin: true,
           pinSpacing: false,
-          scrub: true,
+          scrub: 0.8,
         },
       });
       depthDrop.fromTo(
@@ -108,7 +108,7 @@ export default function AboutPage() {
             trigger: horizonSpacerRef.current,
             start: "top bottom",
             end: "bottom top",
-            scrub: true,
+            scrub: 0.8,
           },
         });
 
@@ -154,7 +154,7 @@ export default function AboutPage() {
             trigger: certsSectionRef.current,
             start: "top bottom",
             end: "top 18%",
-            scrub: true,
+            scrub: 0.8,
           },
         });
 

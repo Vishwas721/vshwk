@@ -282,7 +282,7 @@ const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>(
               trigger: cat2Ref.current,
               start: "top 80%",
               end: "top 20%",
-              scrub: true,
+              scrub: 0.8,
             },
           }
         );
@@ -301,7 +301,7 @@ const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>(
               trigger: cat3Ref.current,
               start: "top 80%",
               end: "top 20%",
-              scrub: true,
+              scrub: 0.8,
             },
           }
         );

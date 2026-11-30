@@ -84,13 +84,14 @@ export default function Home() {
 
       // Scroll-based expansion: assumes scale: 1 baseline in CSS, scales smoothly on scroll
       gsap.to(blueCircle, {
-        scale: 4,
+        scale: 5,
         ease: "none",
         scrollTrigger: {
           trigger: hero,
           start: "top top",
           end: "bottom top",
-          scrub: true,
+          // light damping: the bubble trails the wheel a little instead of jumping
+          scrub: 0.35,
         },
       });
 

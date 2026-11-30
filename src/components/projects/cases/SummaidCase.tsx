@@ -47,7 +47,7 @@ export default function SummaidCase({ project, next, total }: CaseProps) {
       q(".sa-hl").forEach((el) => {
         gsap.fromTo(el, { backgroundSize: "0% 100%" }, {
           backgroundSize: "100% 100%", ease: "none",
-          scrollTrigger: { trigger: el, start: "top 80%", end: "top 45%", scrub: true },
+          scrollTrigger: { trigger: el, start: "top 80%", end: "top 45%", scrub: 0.5 },
         });
       });
       // treatment plan ticks
@@ -55,7 +55,7 @@ export default function SummaidCase({ project, next, total }: CaseProps) {
         gsap.fromTo(el, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 80%", once: true } });
       });
       // vitals ecg line
-      gsap.fromTo(q(".sa-ecg"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: q(".sa-vitals")[0], start: "top 75%", end: "bottom 40%", scrub: true } });
+      gsap.fromTo(q(".sa-ecg"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: q(".sa-vitals")[0], start: "top 75%", end: "bottom 40%", scrub: 0.5 } });
       return refreshAfterPins();
     },
     { scope: root }

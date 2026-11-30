@@ -71,17 +71,17 @@ export default function GlaciesCase({ project, next, total }: CaseProps) {
           const total = 7 * 60 + 30 + Math.round(t.m);
           clockRef.current.textContent = `${pad2(Math.floor(total / 60))}:${pad2(total % 60)}`;
         },
-        scrollTrigger: { trigger: q(".gl-hero")[0], start: "top top", end: "bottom top", scrub: true },
+        scrollTrigger: { trigger: q(".gl-hero")[0], start: "top top", end: "bottom top", scrub: 0.1 },
       });
       // train runs the metro line
       // carrier spans the track; 100% of its own size = the track length (either axis)
       gsap.fromTo(q(".gl-train-carrier"), { xPercent: 0, yPercent: 0 }, {
         xPercent: 100, yPercent: 100, ease: "none",
-        scrollTrigger: { trigger: q(".gl-line")[0], start: "top 70%", end: "bottom 50%", scrub: true },
+        scrollTrigger: { trigger: q(".gl-line")[0], start: "top 70%", end: "bottom 50%", scrub: 0.5 },
       });
       gsap.fromTo(q(".gl-line-fill"), { scaleX: 0, scaleY: 0 }, {
         scaleX: 1, scaleY: 1, ease: "none",
-        scrollTrigger: { trigger: q(".gl-line")[0], start: "top 70%", end: "bottom 50%", scrub: true },
+        scrollTrigger: { trigger: q(".gl-line")[0], start: "top 70%", end: "bottom 50%", scrub: 0.5 },
       });
       return refreshAfterPins();
     },

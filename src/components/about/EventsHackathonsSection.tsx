@@ -145,7 +145,7 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
             start: "top top",
             end: () => `+=${getScrollAmount()}`,
             pin: true,
-            scrub: 1,
+            scrub: 0.8,
             invalidateOnRefresh: true,
           },
         });
