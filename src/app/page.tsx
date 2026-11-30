@@ -8,6 +8,7 @@ import { mouseCoordinator } from "@/lib/mouseCoordinator";
 import FloatingCard from "@/components/dom/FloatingCard";
 import BounceLine from "@/components/dom/BounceLine";
 import HeaderLogo from "@/components/dom/HeaderLogo";
+import PaletteShuffle from "@/components/dom/PaletteShuffle";
 import HomeBriefAbout from "@/components/home/HomeBriefAbout";
 import SelectedProjectsSection from "@/components/home/SelectedProjectsSection";
 import FloatingProjectsSection from "@/components/home/FloatingProjectsSection";
@@ -259,6 +260,11 @@ export default function Home() {
             {/* Mobile: flows below the heading instead of covering the stacked lines */}
             <div className="relative w-fit mt-14 ml-auto mr-[6vw] md:absolute md:w-auto md:mt-0 md:ml-0 md:mr-0 md:left-12 lg:left-[5vw] md:top-[320px] lg:top-[375px] xl:top-[400px] z-20 pointer-events-auto">
               <FloatingCard />
+            </div>
+
+            {/* ─── This visit's colour palette, with a live shuffle ─── */}
+            <div className="relative z-20 mt-10 flex justify-start md:absolute md:mt-0 md:right-[150px] md:top-[100px]">
+              <PaletteShuffle />
             </div>
           </div>
         </section>
