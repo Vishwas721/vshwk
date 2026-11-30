@@ -214,6 +214,7 @@ export default function HomeBriefAbout() {
             - SP (<= 767px): width: auto, margin: 0 0 54px 0, padding: 0 vw_sp(20) = 0 2.667vw, font-size: vw_sp(120) = 16vw, white-space: nowrap
           */}
           <h2
+            data-kinetic
             className="relative text-[var(--pal-ink)] uppercase mb-[85px] max-[767px]:mb-[54px]
               w-[85.156vw] max-[1280px]:w-[83.594vw] max-[1028px]:w-[77.969vw] max-[767px]:w-auto
               pl-[40px] pr-[56px] max-[1280px]:pl-[3.125vw] max-[1280px]:pr-[4.375vw] max-[767px]:px-[2.667vw]

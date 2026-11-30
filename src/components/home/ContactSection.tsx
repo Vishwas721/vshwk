@@ -124,6 +124,7 @@ export default function ContactSection() {
         {/* ─── Steps 1, 2, 3: Flush Typographic Block (Strict w-[90vw] mx-auto) ─── */}
         <div className="w-full flex flex-col items-center justify-center select-none overflow-hidden">
           <div
+            data-kinetic
             className="flex flex-col items-center justify-center font-custom-condensed text-[var(--pal-card-ink)] uppercase leading-none w-[90vw] mx-auto"
             style={{ fontFamily: "var(--font-six-caps)" }}
           >

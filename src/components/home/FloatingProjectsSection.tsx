@@ -135,7 +135,7 @@ export default function FloatingProjectsSection() {
       </div>
 
       {/* ─── Dual-Line Continuous Marquee with Thin Dark Dividers ─── */}
-      <div ref={marqueeContainerRef} className="relative z-10 w-full overflow-hidden">
+      <div ref={marqueeContainerRef} data-kinetic="x" className="relative z-10 w-full overflow-hidden">
         {/* Marquee Line 1 (Continuous Left Drift + Borders Above and Between) */}
         <div className="overflow-hidden w-full whitespace-nowrap py-2 sm:py-3.5 border-t border-b border-[#2d2a26]">
           <div ref={line1Ref} className="flex w-max will-change-transform">

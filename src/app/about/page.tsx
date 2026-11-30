@@ -231,6 +231,7 @@ export default function AboutPage() {
 
               {/* Massive Typography Lines */}
               <h1
+                data-kinetic
                 className="relative uppercase leading-[0.88] tracking-[-0.002em] text-[#302c1a] select-none"
                 style={{ fontFamily: "var(--font-six-caps)" }}
               >

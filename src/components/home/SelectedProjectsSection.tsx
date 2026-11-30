@@ -646,7 +646,7 @@ const SelectedProjectsSection = forwardRef<
               <span className="text-[24px] leading-none">・</span> Selected work · 01 — 03
             </span>
           </div>
-          <h2 className="mt-4 uppercase leading-[0.82]" style={{ fontFamily: "var(--font-six-caps)" }}>
+          <h2 data-kinetic className="mt-4 uppercase leading-[0.82]" style={{ fontFamily: "var(--font-six-caps)" }}>
             <span className="block overflow-hidden">
               <span className="sp-intro-line block text-[clamp(5rem,22vw,20rem)]">Selected</span>
             </span>

@@ -228,6 +228,7 @@ export default function Home() {
           <div className="relative z-10 w-full px-6 sm:px-10 pt-[92px] pb-[92px]">
             {/* Massive Heading Container - Crisp White Typography */}
             <h1
+              data-kinetic
               className="relative uppercase leading-[0.88] tracking-[-0.002em] text-white select-none"
               style={{ fontFamily: "var(--font-six-caps)" }}
             >

@@ -238,7 +238,7 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
         </div>
 
         {/* ─── Step 1 & 2: Massive Horizontal Scroll Marquee Track ─── */}
-        <div className="relative z-10 w-full overflow-visible my-auto">
+        <div data-kinetic="x" className="relative z-10 w-full overflow-visible my-auto">
           <div
             ref={marqueeTrackRef}
             className={`flex items-center whitespace-nowrap will-change-transform transition-opacity duration-300 ${hoveredEventId ? "opacity-30" : "opacity-100"
