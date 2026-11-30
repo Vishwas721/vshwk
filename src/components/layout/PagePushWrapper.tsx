@@ -5,6 +5,8 @@ import gsap from "gsap";
 import { EASE } from "@/lib/motion";
 import { useGSAP } from "@gsap/react";
 import { useUIStore } from "@/store/useUIStore";
+import { useLenis } from "lenis/react";
+import { holdFixed } from "@/lib/holdFixed";
 
 
 interface PagePushWrapperProps {
@@ -25,12 +27,26 @@ interface PagePushWrapperProps {
 export default function PagePushWrapper({ children }: PagePushWrapperProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { isSidebarOpen } = useUIStore();
+  const lenis = useLenis();
+  const releaseFixed = useRef<(() => void) | null>(null);
+  const wasOpen = useRef(false);
 
   useGSAP(
     () => {
       const kuritaEase = EASE;
 
+      const container = containerRef.current;
+      if (!container) return;
       const isMobile = window.innerWidth <= 767;
+
+      if (isSidebarOpen) {
+        // The page stays put while the menu is open
+        wasOpen.current = true;
+        lenis?.stop();
+        // Pinned sections are position: fixed and would vanish once the page
+        // is transformed; hold them where they are on screen
+        if (!releaseFixed.current) releaseFixed.current = holdFixed(container);
+      }
       const targetX = isSidebarOpen ? (isMobile ? -window.innerWidth * 0.85 : -560) : 0;
       const delay = isSidebarOpen ? 0.16 : 0;
 
@@ -43,6 +59,11 @@ export default function PagePushWrapper({ children }: PagePushWrapperProps) {
         onComplete: () => {
           if (!isSidebarOpen && containerRef.current) {
             gsap.set(containerRef.current, { clearProps: "transform" });
+            releaseFixed.current?.();
+            releaseFixed.current = null;
+            // A link in the menu may have started the page curtain: it restarts scrolling itself
+            if (wasOpen.current && !document.documentElement.dataset.curtain) lenis?.start();
+            wasOpen.current = false;
           }
         },
       });
