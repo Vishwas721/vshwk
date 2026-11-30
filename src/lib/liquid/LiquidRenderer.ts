@@ -122,7 +122,8 @@ void main() {
     }
     d -= pull;
     ds[i] = d;
-    dU = (i == 0) ? d : smin(dU, d, k);
+    // Merge width follows the blob's size: droplets melt in without swelling
+    dU = (i == 0) ? d : smin(dU, d, min(k, b.z * 1.6 + 8.0 * uDpr));
     if (d < best) { best = d; nearest = uCol[i]; }
   }
 

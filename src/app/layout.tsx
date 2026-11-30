@@ -10,6 +10,7 @@ import PagePushWrapper from "@/components/layout/PagePushWrapper";
 import Loader from "@/components/layout/Loader";
 import PageCurtain from "@/components/layout/PageCurtain";
 import KineticDriver from "@/components/dom/KineticDriver";
+import LiquidCursor from "@/components/liquid/LiquidCursor";
 import { paletteInitScript } from "@/lib/palettes";
 
 const sidebarTitle = localFont({
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Route transition used by every internal link */}
           <PageCurtain />
           <KineticDriver />
+          <LiquidCursor />
         </SmoothScrollProvider>
         <SidebarNavigation />
         <Sidebar />
