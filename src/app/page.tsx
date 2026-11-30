@@ -67,8 +67,15 @@ export default function Home() {
         force3D: true,
       });
 
-      // Small bubble waits hidden; it grows in once the page is uncovered (effect below)
-      if (!useUIStore.getState().isPageReady) gsap.set(yellowCircle, { scale: 0 });
+      // Small bubble and headline lines wait hidden; they play once the page is uncovered (effect below)
+      if (!useUIStore.getState().isPageReady) {
+        gsap.set(yellowCircle, { scale: 0 });
+        const mobile = window.matchMedia("(max-width: 767px)").matches;
+        hero.querySelectorAll<HTMLElement>(".hero-mask").forEach((mask) => {
+          gsap.set(mask, { rotate: Number(mask.dataset.rot) });
+          gsap.set(mask.querySelector(".hero-line"), { yPercent: mobile ? 127 : 105 });
+        });
+      }
 
       // Scroll-based expansion: assumes scale: 1 baseline in CSS, scales smoothly on scroll
       gsap.to(blueCircle, {
@@ -103,9 +110,16 @@ export default function Home() {
   useEffect(() => {
     const yellowCircle = yellowCircleRef.current;
     if (!yellowCircle || !isPageReady) return;
-    const tween = gsap.to(yellowCircle, { scale: 1, duration: 1.2, delay: 0.2, ease: EASE });
+    const tl = gsap.timeline();
+    tl.to(yellowCircle, { scale: 1, duration: 1.2, ease: EASE }, 0.2);
+    // Masked line reveal: the line rises in 1.0s while its tilt settles over 2.0s
+    heroRef.current?.querySelectorAll<HTMLElement>(".hero-mask").forEach((mask) => {
+      const at = Number(mask.dataset.start);
+      tl.to(mask, { rotate: 0, duration: 2.0, ease: EASE }, at);
+      tl.to(mask.querySelector(".hero-line"), { yPercent: 0, duration: 1.0, ease: EASE }, at);
+    });
     return () => {
-      tween.kill();
+      tl.kill();
     };
   }, [isPageReady]);
 
@@ -218,28 +232,30 @@ export default function Home() {
 
               {/* ─── Line 1: Le Folio de VISHWAS K (wrapper-01) ─── */}
               <div className="relative block mb-6 md:mb-8 ml-0 sm:ml-[clamp(0px,20.31vw,260px)] max-w-[clamp(500px,61.17vw,783px)]">
-                <BounceLine width={840} origin="left" delay={0.1} strokeColor="#ffffff" />
-                <span className="block text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4">
-                  Le Folio de VISHWAS
+                <BounceLine width={840} origin="left" delay={0} strokeColor="#ffffff" />
+                <span className="hero-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-left text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4" data-rot="3" data-start="0">
+                  <span className="hero-line block">Le Folio de VISHWAS</span>
                 </span>
               </div>
 
               {/* ─── Line 2: 05/MAR.2006 + ( BASED IN INDIA ) (wrapper-02) ─── */}
               <div className="relative flex flex-col md:flex-row md:items-baseline md:justify-between mb-6 md:mb-8 max-w-[clamp(650px,75.39vw,965px)]">
-                <BounceLine width={1080} origin="right" delay={0.2} strokeColor="#ffffff" />
+                <BounceLine width={1080} origin="right" delay={0.176} strokeColor="#ffffff" />
 
                 {/* Left: Date */}
-                <span className="block text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4">
-                  05/MAR.2006
+                <span className="hero-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-right text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4" data-rot="-3" data-start="0.176">
+                  <span className="hero-line block">05/MAR.2006</span>
                 </span>
 
                 {/* Right: Base Area block */}
                 <div className="relative pt-2 md:pt-3 text-right">
                   <span
-                    className="block text-[clamp(2.5rem,6.25vw,5rem)] text-white tracking-[0.0025em] leading-none"
+                    className="hero-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-right text-[clamp(2.5rem,6.25vw,5rem)] text-white tracking-[0.0025em] leading-none"
                     style={{ fontFamily: "var(--font-six-caps)" }}
+                    data-rot="-3"
+                    data-start="0.3"
                   >
-                    ( BASED IN INDIA )
+                    <span className="hero-line block">( BASED IN INDIA )</span>
                   </span>
 
                   {/* Positioned SOMETIMES and ALLWAYS matching legacy vw offsets */}
@@ -249,17 +265,17 @@ export default function Home() {
 
               {/* ─── Line 3: AI & FULL-STACK (wrapper-03) ─── */}
               <div className="relative block mb-6 md:mb-8 ml-[22vw] sm:ml-[clamp(0px,32.34vw,414px)] max-w-[clamp(450px,54.53vw,698px)] whitespace-nowrap">
-                <BounceLine width={700} origin="left" delay={0.3} strokeColor="#ffffff" />
-                <span className="block text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4">
-                  AI & FULL-STACK
+                <BounceLine width={700} origin="left" delay={0.4} strokeColor="#ffffff" />
+                <span className="hero-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-left text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4" data-rot="3" data-start="0.4">
+                  <span className="hero-line block">AI & FULL-STACK</span>
                 </span>
               </div>
 
               {/* ─── Line 4: ENGINEER (wrapper-04) ─── */}
               <div className="relative block ml-[90px] sm:ml-[clamp(0px,16.09vw,206px)] max-w-[clamp(240px,26.25vw,336px)] whitespace-nowrap">
-                <BounceLine width={350} origin="right" delay={0.4} strokeColor="#ffffff" />
-                <span className="block text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4">
-                  ENGINEER
+                <BounceLine width={350} origin="right" delay={0.42} strokeColor="#ffffff" />
+                <span className="hero-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-right text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4" data-rot="-3" data-start="0.42">
+                  <span className="hero-line block">ENGINEER</span>
                 </span>
               </div>
             </h1>
