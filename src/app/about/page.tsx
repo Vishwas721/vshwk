@@ -30,7 +30,7 @@ if (typeof window !== "undefined") {
  * - "The Brutalist Horizon Wipe":
  *   - 100vh spacer runway bridging Skills (Mint #E0F4E8) and Events (Hermès Orange #F37021)
  *   - Razor-thin horizontal laser strike (scaleX: 0 -> 1)
- *   - Aggressive vertical tear (scaleY: 1000) swallowing the screen in Hermès Orange
+ *   - An orange circle grows out of the line and swallows the screen (transform-only)
  * - Events & Hackathons Section:
  *   - Full-screen Hermès Orange (#F37021) horizontal scrolling marquee driven by vertical scroll
  *   - Brutalist Monolithic Ticket hover effect snapping with GSAP quickSetter
@@ -51,6 +51,7 @@ export default function AboutPage() {
   const skillsMatrixRef = useRef<HTMLElement>(null);
   const horizonSpacerRef = useRef<HTMLDivElement>(null);
   const horizonRef = useRef<HTMLDivElement>(null);
+  const horizonCircleRef = useRef<HTMLDivElement>(null);
   const eventsSectionRef = useRef<HTMLElement>(null);
   const eclipseCircleRef = useRef<HTMLDivElement>(null);
   const certsSectionRef = useRef<HTMLElement>(null);
@@ -94,7 +95,7 @@ export default function AboutPage() {
       }
 
       // 2. "The Brutalist Horizon Wipe" ScrollTrigger Master Timeline
-      if (horizonSpacerRef.current && horizonRef.current) {
+      if (horizonSpacerRef.current && horizonRef.current && horizonCircleRef.current) {
         // Initial state: razor-thin horizontal line, flat, horizontally collapsed, hidden
         gsap.set(horizonRef.current, {
           scaleX: 0,
@@ -102,6 +103,7 @@ export default function AboutPage() {
           opacity: 0,
           transformOrigin: "center center",
         });
+        gsap.set(horizonCircleRef.current, { xPercent: -50, yPercent: -50, scale: 0 });
 
         const horizonTl = gsap.timeline({
           scrollTrigger: {
@@ -120,12 +122,14 @@ export default function AboutPage() {
           ease: EASE,
         });
 
-        // Phase 2 (The Tear): Violent vertical expansion swallowing the screen in Hermès Orange
-        horizonTl.to(horizonRef.current, {
-          scaleY: 1000,
+        // Phase 2: an orange circle grows out of the line and swallows the screen.
+        // (Stretching the 2px line with scaleY: 1000 repainted a huge layer every frame.)
+        horizonTl.to(horizonCircleRef.current, {
+          scale: 1,
           duration: 0.8,
           ease: EASE,
         });
+        horizonTl.to(horizonRef.current, { opacity: 0, duration: 0.2, ease: "none" }, "<0.1");
       }
 
       // 3. "The Eclipse Inversion" ScrollTrigger Master Timeline
@@ -330,6 +334,11 @@ export default function AboutPage() {
           <div
             ref={horizonRef}
             className="absolute top-1/2 left-0 w-full h-[2px] bg-[#F37021] -translate-y-1/2 origin-center z-30 will-change-transform"
+          />
+          {/* Diameter 150vmax: covers the runway's corners from its centre */}
+          <div
+            ref={horizonCircleRef}
+            className="absolute top-1/2 left-1/2 w-[150vmax] h-[150vmax] rounded-full bg-[#F37021] z-20 will-change-transform"
           />
         </div>
 
