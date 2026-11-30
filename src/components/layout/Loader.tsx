@@ -67,6 +67,8 @@ export default function Loader() {
             if (overlayRef.current) {
               overlayRef.current.style.pointerEvents = "none";
             }
+            // Drop the bloomed (~3x viewport) bubble layers once off-screen
+            gsap.set([bigRef.current, smallRef.current], { scale: 0 });
           },
         },
         "-=0.15"
@@ -137,6 +139,7 @@ export default function Loader() {
             if (overlayRef.current) {
               overlayRef.current.style.pointerEvents = "none";
             }
+            gsap.set([bigRef.current, smallRef.current], { scale: 0 });
           },
         });
       }, 150);
@@ -155,13 +158,13 @@ export default function Loader() {
       {/* This visit's palette bubbles (they fill up with the counter) */}
       <div
         ref={smallRef}
-        className="absolute left-[58%] top-[34%] h-[52vmin] w-[52vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--pal-secondary)] will-change-transform"
+        className="absolute left-[58%] top-[34%] h-[52vmin] w-[52vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--pal-secondary)]"
         style={{ transform: "scale(0)" }}
         aria-hidden="true"
       />
       <div
         ref={bigRef}
-        className="absolute left-1/2 top-1/2 h-[72vmin] w-[72vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--pal-primary)] will-change-transform"
+        className="absolute left-1/2 top-1/2 h-[72vmin] w-[72vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--pal-primary)]"
         style={{ transform: "scale(0)" }}
         aria-hidden="true"
       />
