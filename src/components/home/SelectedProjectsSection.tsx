@@ -488,7 +488,7 @@ const SelectedProjectsSection = forwardRef<
           const metaTopEl = metaTopRefs.current[idx];
           const metaBottomEl = metaBottomRefs.current[idx];
 
-          if (titleEl) gsap.set(titleEl, { y: "100%", force3D: true });
+          if (titleEl) gsap.set(titleEl, { y: "100%", rotate: 3, transformOrigin: "0% 100%", force3D: true });
           if (metaTopEl) gsap.set(metaTopEl, { opacity: 0, y: -10, force3D: true });
           if (metaBottomEl) gsap.set(metaBottomEl, { opacity: 0, y: 15, force3D: true });
         });
@@ -503,8 +503,15 @@ const SelectedProjectsSection = forwardRef<
             pinSpacing: true,
             scrub: 0.8,
             invalidateOnRefresh: true,
+            snap: {
+              snapTo: "labels",
+              duration: { min: 0.6, max: 1.0 },
+              delay: 0.08,
+              ease: EASE,
+            },
           },
         });
+        masterTl.addLabel("intro", 0);
 
         const t1 = titleRefs.current[0];
         const mTop1 = metaTopRefs.current[0];
@@ -524,7 +531,7 @@ const SelectedProjectsSection = forwardRef<
           {
             clipPath: "circle(150% at 50% 50%)",
             WebkitClipPath: "circle(150% at 50% 50%)",
-            ease: "none",
+            ease: EASE,
             duration: 1.0,
           },
           0.1
@@ -533,6 +540,7 @@ const SelectedProjectsSection = forwardRef<
         // Text starts revealing WHILE the bubble is still expanding (-=0.35)
         if (t1) {
           masterTl.to(t1, { y: "0%", duration: 0.6, ease: EASE }, "-=0.35");
+          masterTl.to(t1, { rotate: 0, duration: 1.0, ease: EASE }, "<");
         }
         if (mTop1 && mBot1) {
           masterTl.to(
@@ -541,6 +549,7 @@ const SelectedProjectsSection = forwardRef<
             "<0.1"
           );
         }
+        masterTl.addLabel("p1");
 
         // ─── 2. SummAID -> Project 2 (Privex) Breathing Bubble Wipe (Exact Match) ───
         masterTl.to(
@@ -548,7 +557,7 @@ const SelectedProjectsSection = forwardRef<
           {
             clipPath: "circle(150% at 50% 50%)",
             WebkitClipPath: "circle(150% at 50% 50%)",
-            ease: "none",
+            ease: EASE,
             duration: 1.0,
           },
           "+=0.2"
@@ -557,6 +566,7 @@ const SelectedProjectsSection = forwardRef<
         // Text starts revealing WHILE the bubble is still expanding (-=0.35)
         if (t2) {
           masterTl.to(t2, { y: "0%", duration: 0.6, ease: EASE }, "-=0.35");
+          masterTl.to(t2, { rotate: 0, duration: 1.0, ease: EASE }, "<");
         }
         if (mTop2 && mBot2) {
           masterTl.to(
@@ -565,6 +575,7 @@ const SelectedProjectsSection = forwardRef<
             "<0.1"
           );
         }
+        masterTl.addLabel("p2");
 
         // ─── 3. Privex -> Project 3 (NagarikOne) Breathing Bubble Wipe (Exact Match) ───
         masterTl.to(
@@ -572,7 +583,7 @@ const SelectedProjectsSection = forwardRef<
           {
             clipPath: "circle(150% at 50% 50%)",
             WebkitClipPath: "circle(150% at 50% 50%)",
-            ease: "none",
+            ease: EASE,
             duration: 1.0,
           },
           "+=0.2"
@@ -581,6 +592,7 @@ const SelectedProjectsSection = forwardRef<
         // Text starts revealing WHILE the bubble is still expanding (-=0.35)
         if (t3) {
           masterTl.to(t3, { y: "0%", duration: 0.6, ease: EASE }, "-=0.35");
+          masterTl.to(t3, { rotate: 0, duration: 1.0, ease: EASE }, "<");
         }
         if (mTop3 && mBot3) {
           masterTl.to(
@@ -589,6 +601,7 @@ const SelectedProjectsSection = forwardRef<
             "<0.1"
           );
         }
+        masterTl.addLabel("p3");
 
         // ─── 4. Step 4: Final Exit Wipe into Marquee Section (#F0EFEB Beige) ───
         masterTl.to(
@@ -596,11 +609,12 @@ const SelectedProjectsSection = forwardRef<
           {
             clipPath: "circle(150% at 50% 50%)",
             WebkitClipPath: "circle(150% at 50% 50%)",
-            ease: "none",
+            ease: EASE,
             duration: 0.8,
           },
           "+=0.2"
         );
+        masterTl.addLabel("exit");
       }
     },
     { scope: containerRef }
