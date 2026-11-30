@@ -8,6 +8,7 @@ import { useUIStore } from "@/store/useUIStore";
 import gsap from "gsap";
 // Registers the site-wide eases (kurita / kuritaColor) and GSAP defaults
 import "@/lib/motion";
+import { feedScrollVelocity, stepScrollVelocity } from "@/lib/scrollVelocity";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 if (typeof window !== "undefined") {
@@ -39,6 +40,7 @@ function LenisScrollController() {
 
     const handleScroll = () => {
       ScrollTrigger.update();
+      feedScrollVelocity(lenis.velocity);
     };
 
     const handleRefresh = () => {
@@ -67,6 +69,7 @@ export default function SmoothScrollProvider({
   useEffect(() => {
     const update = (time: number) => {
       lenisRef.current?.lenis?.raf(time * 1000);
+      stepScrollVelocity();
     };
     gsap.ticker.add(update);
     gsap.ticker.lagSmoothing(0);

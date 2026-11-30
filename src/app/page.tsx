@@ -15,6 +15,7 @@ import HomeBriefAbout from "@/components/home/HomeBriefAbout";
 import SelectedProjectsSection from "@/components/home/SelectedProjectsSection";
 import FloatingProjectsSection from "@/components/home/FloatingProjectsSection";
 import ContactSection from "@/components/home/ContactSection";
+import LiquidLayer from "@/components/liquid/LiquidLayer";
 
 // Register ScrollTrigger plugin
 if (typeof window !== "undefined") {
@@ -178,6 +179,8 @@ export default function Home() {
         <section ref={heroRef} className="relative w-full min-h-screen z-0">
           {/* ─── Background Blobs Layer (Z-Index: 0, securely behind typography & card) ─── */}
           <div className="absolute inset-0 pointer-events-none z-0 overflow-visible">
+            {/* Draws the two bubbles below as one liquid (they become invisible anchors) */}
+            <LiquidLayer className="z-[1]" />
             {/* Small bubble: hero-bg-circle-01 (palette secondary) */}
             <div
               ref={yellowParallaxRef}
@@ -189,6 +192,7 @@ export default function Home() {
             >
               <div
                 ref={yellowCircleRef}
+                data-liquid
                 className="rounded-full bg-[var(--pal-secondary)] will-change-transform"
                 style={{
                   width: "clamp(520px, 64.06vw, 950px)",
@@ -209,6 +213,7 @@ export default function Home() {
             >
               <div
                 ref={blueCircleRef}
+                data-liquid
                 className="rounded-full bg-[var(--pal-primary)] will-change-transform pointer-events-none select-none"
                 style={{
                   width: "clamp(680px, 80.78vw, 1250px)",

@@ -78,3 +78,8 @@ body::-webkit-scrollbar {
 .pal-name::after {
   content: var(--pal-name);
 }
+
+/* Liquid layer is running: its DOM shapes only serve as invisible anchors */
+[data-liquid-on] [data-liquid] {
+  opacity: 0 !important;
+}
