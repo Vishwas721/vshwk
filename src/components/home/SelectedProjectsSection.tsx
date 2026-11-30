@@ -464,6 +464,16 @@ const SelectedProjectsSection = forwardRef<
       const exitWipe = exitWipeRef.current;
 
       // ─── Master Continuous Timeline with Unified Bubble Wipes ───
+      // Intro title rises in as the pinned section scrolls into view
+      if (masterWrapper) {
+        gsap.from(masterWrapper.querySelectorAll(".sp-intro-line"), {
+          yPercent: 110,
+          ease: "none",
+          stagger: 0.08,
+          scrollTrigger: { trigger: masterWrapper, start: "top 85%", end: "top 15%", scrub: true },
+        });
+      }
+
       if (masterWrapper && p1 && p2 && p3 && exitWipe) {
         // Initial setup: all project layers start hidden in center
         gsap.set([p1, p2, p3, exitWipe], {
@@ -613,11 +623,28 @@ const SelectedProjectsSection = forwardRef<
         ref={masterWrapperRef}
         className="h-screen w-full relative overflow-hidden bg-[var(--pal-primary)]"
       >
-        {/* ─── Pinned Base Layer: background from the about intro (palette primary) ─── */}
-        <div
-          className="absolute inset-0 w-full h-full bg-[var(--pal-primary)] z-0 pointer-events-none"
-          aria-hidden="true"
-        />
+        {/* ─── Pinned Base Layer: background from the about intro (palette primary),
+            with an intro title the first project's bubble wipes over ─── */}
+        <div className="absolute inset-0 w-full h-full bg-[var(--pal-primary)] z-0 pointer-events-none flex flex-col justify-center px-6 sm:px-10 md:pl-[56px] md:pr-[150px] text-[var(--pal-ink)]">
+          <div className="overflow-hidden">
+            <span className="sp-intro-line flex items-center gap-3 font-[helvetica,Arial,sans-serif] text-[11px] md:text-[13px] font-bold uppercase tracking-[0.25em]">
+              <span className="text-[24px] leading-none">・</span> Selected work · 01 — 03
+            </span>
+          </div>
+          <h2 className="mt-4 uppercase leading-[0.82]" style={{ fontFamily: "var(--font-six-caps)" }}>
+            <span className="block overflow-hidden">
+              <span className="sp-intro-line block text-[clamp(5rem,22vw,20rem)]">Selected</span>
+            </span>
+            <span className="block overflow-hidden md:-mt-[0.1em] md:pl-[18vw]">
+              <span className="sp-intro-line block text-[clamp(5rem,22vw,20rem)]">Work</span>
+            </span>
+          </h2>
+          <div className="overflow-hidden md:self-end md:text-right">
+            <span className="sp-intro-line block max-w-[32ch] font-[helvetica,Arial,sans-serif] text-[14px] md:text-[16px] leading-snug">
+              Three projects, three different problems — scroll to open each one.
+            </span>
+          </div>
+        </div>
 
         {/* ─── Project 1: SummAID (Ice Blue #E3EAF4, z-10) ─── */}
         <div
