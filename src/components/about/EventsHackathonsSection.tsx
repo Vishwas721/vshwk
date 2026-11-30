@@ -3,6 +3,7 @@
 import React, { useRef, useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // Register ScrollTrigger client-side
@@ -184,7 +185,7 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
           opacity: 1,
           scale: 1,
           duration: 0.2,
-          ease: "power2.out",
+          ease: EASE,
         });
       }
     };
@@ -198,7 +199,7 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
           opacity: 0,
           scale: 0.8,
           duration: 0.16,
-          ease: "power2.in",
+          ease: EASE,
           onComplete: () => {
             setActiveTicket(null);
           },

@@ -2,6 +2,7 @@
 
 import React, { useRef } from "react";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 import { PALETTES, nextRandomPalette, paletteVars, setPaletteIndex } from "@/lib/palettes";
 import { usePaletteIndex } from "@/hooks/usePaletteIndex";
 
@@ -21,11 +22,11 @@ export default function PaletteShuffle({ className = "" }: { className?: string 
     if (busy.current) return;
     busy.current = true;
     const next = nextRandomPalette(index);
-    gsap.to(iconRef.current, { rotate: "+=360", duration: 0.7, ease: "power3.inOut" });
+    gsap.to(iconRef.current, { rotate: "+=360", duration: 0.7, ease: EASE });
     gsap.to(document.documentElement, {
       ...paletteVars(next),
       duration: 0.9,
-      ease: "power2.inOut",
+      ease: EASE,
       onComplete: () => {
         setPaletteIndex(next);
         busy.current = false;

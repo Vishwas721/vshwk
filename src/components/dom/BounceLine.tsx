@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect, useState } from "react";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 
 interface BounceLineProps {
   width: number;
@@ -67,7 +68,7 @@ export default function BounceLine({
       gsap.to(svg, {
         duration: 1.0,
         delay,
-        ease: "power3.out",
+        ease: EASE,
         scaleX: 1,
       });
     }

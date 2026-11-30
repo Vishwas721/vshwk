@@ -2,6 +2,7 @@
 
 import React, { useRef } from "react";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useUIStore } from "@/store/useUIStore";
@@ -76,7 +77,7 @@ export default function SidebarNavigation() {
         scaleX: 0.94,
         scaleY: 0.98,
         duration: 0.25,
-        ease: "power2.out",
+        ease: EASE,
       });
     }
   };
@@ -87,7 +88,7 @@ export default function SidebarNavigation() {
         scaleX: 1,
         scaleY: 1,
         duration: 0.35,
-        ease: "power2.out",
+        ease: EASE,
       });
     }
   };

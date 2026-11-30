@@ -5,13 +5,10 @@ import Link from "next/link";
 import { PROJECTS, projectHref } from "@/data/projects";
 import ProjectMotif from "@/components/projects/ProjectMotif";
 import gsap from "gsap";
-import { CustomEase } from "gsap/CustomEase";
+import { EASE } from "@/lib/motion";
 import { useGSAP } from "@gsap/react";
 import { useUIStore } from "@/store/useUIStore";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(CustomEase);
-}
 
 export interface CommandRoute {
   id: string;
@@ -104,13 +101,7 @@ export default function Sidebar() {
 
   useGSAP(
     () => {
-      let kuritaEase: string;
-      try {
-        CustomEase.create("kuritaTransform", "M0,0 C0.44,0.05 0.17,1 1,1");
-        kuritaEase = "kuritaTransform";
-      } catch {
-        kuritaEase = "power3.out";
-      }
+      const kuritaEase = EASE;
 
       const isMobile = window.innerWidth <= 767;
 

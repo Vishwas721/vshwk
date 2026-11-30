@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect } from "react";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { mouseCoordinator } from "@/lib/mouseCoordinator";
@@ -70,7 +71,7 @@ export default function Home() {
         scale: 0,
         duration: 1.1,
         delay: 0.2,
-        ease: "power3.out",
+        ease: EASE,
       });
 
       // Scroll-based expansion: assumes scale: 1 baseline in CSS, scales smoothly on scroll

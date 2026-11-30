@@ -2,13 +2,10 @@
 
 import React, { useRef } from "react";
 import gsap from "gsap";
-import { CustomEase } from "gsap/CustomEase";
+import { EASE } from "@/lib/motion";
 import { useGSAP } from "@gsap/react";
 import { useUIStore } from "@/store/useUIStore";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(CustomEase);
-}
 
 interface PagePushWrapperProps {
   children: React.ReactNode;
@@ -31,13 +28,7 @@ export default function PagePushWrapper({ children }: PagePushWrapperProps) {
 
   useGSAP(
     () => {
-      let kuritaEase: string;
-      try {
-        CustomEase.create("kuritaTransform", "M0,0 C0.44,0.05 0.17,1 1,1");
-        kuritaEase = "kuritaTransform";
-      } catch {
-        kuritaEase = "power3.out";
-      }
+      const kuritaEase = EASE;
 
       const isMobile = window.innerWidth <= 767;
       const targetX = isSidebarOpen ? (isMobile ? -window.innerWidth * 0.85 : -560) : 0;

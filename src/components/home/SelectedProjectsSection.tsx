@@ -7,6 +7,7 @@ import { useLenis } from "lenis/react";
 import { getProject, projectHref } from "@/data/projects";
 import { motion, AnimatePresence } from "framer-motion";
 import gsap from "gsap";
+import { EASE, EASE_BEZIER } from "@/lib/motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
@@ -113,13 +114,13 @@ function TactileStackDrawer({ stack, slug, onOpenCaseFile }: TactileStackDrawerP
                   transition: {
                     delay: idx * 0.08,
                     duration: 0.35,
-                    ease: "easeOut",
+                    ease: EASE_BEZIER,
                   },
                 }}
                 exit={{
                   y: 50,
                   opacity: 0,
-                  transition: { duration: 0.2, ease: "easeIn" },
+                  transition: { duration: 0.2, ease: EASE_BEZIER },
                 }}
                 whileHover={{ y: -10, scale: 1.02, zIndex: 50 }}
                 className={`w-[calc(33.333%-0.34rem)] md:w-48 h-32 md:h-64 rounded-xl md:rounded-2xl p-3 md:p-5 flex flex-col justify-between relative overflow-hidden shadow-xl border border-black/10 cursor-pointer select-none text-black shrink-0 ${
@@ -305,7 +306,7 @@ function CaseFileDrawer({ slug, onClose }: CaseFileDrawerProps) {
 
   const enter = (delay: number) => ({
     initial: { y: 30, opacity: 0 },
-    animate: { y: 0, opacity: 1, transition: { delay, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } },
+    animate: { y: 0, opacity: 1, transition: { delay, duration: 0.5, ease: EASE_BEZIER } },
   });
 
   return createPortal(
@@ -333,7 +334,7 @@ function CaseFileDrawer({ slug, onClose }: CaseFileDrawerProps) {
             aria-modal="true"
             aria-label={`${project.name} case file`}
             initial={{ x: "100%" }}
-            animate={{ x: 0, transition: { type: "spring", stiffness: 260, damping: 32 } }}
+            animate={{ x: 0, transition: { duration: 0.9, ease: EASE_BEZIER } }}
             exit={{ x: "100%", transition: { duration: 0.35, ease: [0.7, 0, 0.84, 0] } }}
             className="absolute top-0 right-0 h-[100dvh] w-full sm:w-[min(620px,92vw)] overflow-y-auto overscroll-contain text-white flex flex-col"
             style={{ backgroundColor: hud.bgHex }}
@@ -531,12 +532,12 @@ const SelectedProjectsSection = forwardRef<
 
         // Text starts revealing WHILE the bubble is still expanding (-=0.35)
         if (t1) {
-          masterTl.to(t1, { y: "0%", duration: 0.6, ease: "power3.out" }, "-=0.35");
+          masterTl.to(t1, { y: "0%", duration: 0.6, ease: EASE }, "-=0.35");
         }
         if (mTop1 && mBot1) {
           masterTl.to(
             [mTop1, mBot1],
-            { opacity: 1, y: 0, stagger: 0.05, duration: 0.5, ease: "power2.out" },
+            { opacity: 1, y: 0, stagger: 0.05, duration: 0.5, ease: EASE },
             "<0.1"
           );
         }
@@ -555,12 +556,12 @@ const SelectedProjectsSection = forwardRef<
 
         // Text starts revealing WHILE the bubble is still expanding (-=0.35)
         if (t2) {
-          masterTl.to(t2, { y: "0%", duration: 0.6, ease: "power3.out" }, "-=0.35");
+          masterTl.to(t2, { y: "0%", duration: 0.6, ease: EASE }, "-=0.35");
         }
         if (mTop2 && mBot2) {
           masterTl.to(
             [mTop2, mBot2],
-            { opacity: 1, y: 0, stagger: 0.05, duration: 0.5, ease: "power2.out" },
+            { opacity: 1, y: 0, stagger: 0.05, duration: 0.5, ease: EASE },
             "<0.1"
           );
         }
@@ -579,12 +580,12 @@ const SelectedProjectsSection = forwardRef<
 
         // Text starts revealing WHILE the bubble is still expanding (-=0.35)
         if (t3) {
-          masterTl.to(t3, { y: "0%", duration: 0.6, ease: "power3.out" }, "-=0.35");
+          masterTl.to(t3, { y: "0%", duration: 0.6, ease: EASE }, "-=0.35");
         }
         if (mTop3 && mBot3) {
           masterTl.to(
             [mTop3, mBot3],
-            { opacity: 1, y: 0, stagger: 0.05, duration: 0.5, ease: "power2.out" },
+            { opacity: 1, y: 0, stagger: 0.05, duration: 0.5, ease: EASE },
             "<0.1"
           );
         }

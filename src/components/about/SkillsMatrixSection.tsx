@@ -3,6 +3,7 @@
 import React, { useRef, useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // Register ScrollTrigger client-side
@@ -316,8 +317,8 @@ const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>(
       const isPointerFine = window.matchMedia("(pointer: fine)").matches;
       if (!isPointerFine) return;
 
-      const xTo = gsap.quickTo(scatterWrap, "x", { duration: 0.22, ease: "power2.out" });
-      const yTo = gsap.quickTo(scatterWrap, "y", { duration: 0.22, ease: "power2.out" });
+      const xTo = gsap.quickTo(scatterWrap, "x", { duration: 0.22, ease: EASE });
+      const yTo = gsap.quickTo(scatterWrap, "y", { duration: 0.22, ease: EASE });
 
       const handleWindowMouseMove = (e: MouseEvent) => {
         xTo(e.clientX);
@@ -351,7 +352,7 @@ const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>(
             opacity: 1,
             rotation: -7,
             duration: 0.32,
-            ease: "back.out(1.8)",
+            ease: EASE,
           }
         );
 
@@ -369,7 +370,7 @@ const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>(
             rotation: 11,
             duration: 0.35,
             delay: 0.04,
-            ease: "back.out(1.8)",
+            ease: EASE,
           }
         );
       }
@@ -382,7 +383,7 @@ const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>(
           scale: 0.8,
           opacity: 0,
           duration: 0.18,
-          ease: "power2.in",
+          ease: EASE,
           onComplete: () => {
             setActiveSkill(null);
           },

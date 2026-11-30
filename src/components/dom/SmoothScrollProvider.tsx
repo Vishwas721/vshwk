@@ -6,6 +6,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useUIStore } from "@/store/useUIStore";
 
 import gsap from "gsap";
+// Registers the site-wide eases (kurita / kuritaColor) and GSAP defaults
+import "@/lib/motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 if (typeof window !== "undefined") {

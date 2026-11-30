@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 import BounceLine from "@/components/dom/BounceLine";
 
 interface Certificate {
@@ -184,8 +185,8 @@ const CertificatesSection = forwardRef<HTMLElement, CertificatesSectionProps>(
       const isPointerFine = window.matchMedia("(pointer: fine)").matches;
       if (!isPointerFine) return;
 
-      const xTo = gsap.quickTo(cardArea, "x", { duration: 0.35, ease: "power2.out" });
-      const yTo = gsap.quickTo(cardArea, "y", { duration: 0.35, ease: "power2.out" });
+      const xTo = gsap.quickTo(cardArea, "x", { duration: 0.35, ease: EASE });
+      const yTo = gsap.quickTo(cardArea, "y", { duration: 0.35, ease: EASE });
 
       const handleMouseMove = (e: MouseEvent) => {
         const rect = section.getBoundingClientRect();

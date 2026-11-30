@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HeaderLogo from "@/components/dom/HeaderLogo";
 import BounceLine from "@/components/dom/BounceLine";
@@ -118,14 +119,14 @@ export default function AboutPage() {
           scaleX: 1,
           opacity: 1,
           duration: 0.15,
-          ease: "power2.out",
+          ease: EASE,
         });
 
         // Phase 2 (The Tear): Violent vertical expansion swallowing the screen in Hermès Orange
         horizonTl.to(horizonRef.current, {
           scaleY: 1000,
           duration: 0.8,
-          ease: "power2.inOut",
+          ease: EASE,
         });
       }
 
@@ -173,7 +174,7 @@ export default function AboutPage() {
             opacity: 1,
             y: 0,
             stagger: 0.1,
-            ease: "power2.out",
+            ease: EASE,
             duration: 0.8,
           },
           ">-0.15"

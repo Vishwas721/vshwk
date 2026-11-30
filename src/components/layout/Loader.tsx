@@ -3,6 +3,7 @@
 import React, { useRef, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 import { useGSAP } from "@gsap/react";
 import { useUIStore } from "@/store/useUIStore";
 
@@ -38,12 +39,12 @@ export default function Loader() {
       gsap.set([bigRef.current, smallRef.current], { scale: 0 });
 
       // The visit's palette bubbles fill up with the counter (0 → 100)
-      tl.to(smallRef.current, { scale: 1, duration: 1.6, ease: "power3.out" }, 0);
-      tl.to(bigRef.current, { scale: 1, duration: 2.0, ease: "power2.inOut" }, 0);
+      tl.to(smallRef.current, { scale: 1, duration: 1.6, ease: EASE }, 0);
+      tl.to(bigRef.current, { scale: 1, duration: 2.0, ease: EASE }, 0);
       tl.to(counter, {
         val: 100,
         duration: 2.0,
-        ease: "power2.inOut",
+        ease: EASE,
         onUpdate: () => {
           if (textRef.current) {
             textRef.current.textContent = `${Math.floor(counter.val)}%`;
@@ -52,7 +53,7 @@ export default function Loader() {
       }, 0);
 
       // Big bubble blooms past the screen edges, then the overlay lifts away
-      tl.to(bigRef.current, { scale: 3.2, duration: 0.7, ease: "power3.in" }, "+=0.05");
+      tl.to(bigRef.current, { scale: 3.2, duration: 0.7, ease: EASE }, "+=0.05");
       tl.to(textRef.current, { opacity: 0, duration: 0.3 }, "<");
 
       // Slide loader overlay out of viewport
@@ -61,7 +62,7 @@ export default function Loader() {
         {
           yPercent: -100,
           duration: 0.85,
-          ease: "power3.inOut",
+          ease: EASE,
           onComplete: () => {
             setAppLoaded(true);
             if (overlayRef.current) {
@@ -98,19 +99,19 @@ export default function Loader() {
       {
         yPercent: 0,
         duration: 0.55,
-        ease: "power3.out",
+        ease: EASE,
       }
     );
 
     // Bubbles fill with the counter
-    tl.to(smallRef.current, { scale: 1, duration: 1.1, ease: "power3.out" }, "<0.2");
-    tl.to(bigRef.current, { scale: 1, duration: 1.4, ease: "power2.inOut" }, "<");
+    tl.to(smallRef.current, { scale: 1, duration: 1.1, ease: EASE }, "<0.2");
+    tl.to(bigRef.current, { scale: 1, duration: 1.4, ease: EASE }, "<");
 
     // Animate counter from 0 to 100
     tl.to(counter, {
       val: 100,
       duration: 1.4,
-      ease: "power2.inOut",
+      ease: EASE,
       onUpdate: () => {
         if (textRef.current) {
           textRef.current.textContent = `${Math.floor(counter.val)}%`;
@@ -133,7 +134,7 @@ export default function Loader() {
         gsap.to(overlayRef.current, {
           yPercent: -100,
           duration: 0.85,
-          ease: "power3.inOut",
+          ease: EASE,
           onComplete: () => {
             endTransition();
             if (overlayRef.current) {

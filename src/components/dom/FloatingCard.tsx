@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect, useCallback } from "react";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 import { mouseCoordinator } from "@/lib/mouseCoordinator";
 import { useUIStore } from "@/store/useUIStore";
 
@@ -36,7 +37,7 @@ export default function FloatingCard({ className = "", style }: FloatingCardProp
     if (innerRef.current) {
       gsap.to(innerRef.current, {
         duration: 0.35,
-        ease: "power2.out",
+        ease: EASE,
         scale: 1.03,
       });
     }
@@ -48,7 +49,7 @@ export default function FloatingCard({ className = "", style }: FloatingCardProp
     if (innerRef.current) {
       gsap.to(innerRef.current, {
         duration: 0.6,
-        ease: "power3.out",
+        ease: EASE,
         rotateX: 0,
         rotateY: 0,
         scale: 1,
@@ -81,7 +82,7 @@ export default function FloatingCard({ className = "", style }: FloatingCardProp
           x: 0,
           opacity: 1,
           rotateZ: 8,
-          ease: "power3.out",
+          ease: EASE,
         }
       );
     }

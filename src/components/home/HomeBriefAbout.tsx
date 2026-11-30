@@ -2,14 +2,14 @@
 
 import React, { useRef } from "react";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { CustomEase } from "gsap/CustomEase";
 import { useGSAP } from "@gsap/react";
 import BounceLine from "@/components/dom/BounceLine";
 
 // Register GSAP plugins
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, CustomEase);
+  gsap.registerPlugin(ScrollTrigger);
 }
 
 /**
@@ -93,13 +93,7 @@ export default function HomeBriefAbout() {
   useGSAP(
     () => {
       // 1. Signature legacy bezier easing curve: M0,0 C0.44,0.05 0.17,1 1,1
-      let kuritaEase: string;
-      try {
-        CustomEase.create("kuritaTransform", "M0,0 C0.44,0.05 0.17,1 1,1");
-        kuritaEase = "kuritaTransform";
-      } catch {
-        kuritaEase = "power3.out";
-      }
+      const kuritaEase = EASE;
 
       const triggerEl = triggerRef.current || sectionRef.current;
       if (!triggerEl) return;

@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect } from "react";
 import gsap from "gsap";
+import { EASE } from "@/lib/motion";
 import { useLenis } from "lenis/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -50,7 +51,7 @@ export default function HeaderLogo({
           y: 0,
           opacity: 1,
           stagger: 0.04,
-          ease: "power3.out",
+          ease: EASE,
         }
       );
     }
@@ -67,7 +68,7 @@ export default function HeaderLogo({
     const apply = () => {
       // Last active section in document order wins
       const current = sections.filter((s) => active.has(s)).pop();
-      gsap.to(text, { color: current?.dataset.logoInk ?? baseInk, duration: 0.3, ease: "power2.out", overwrite: "auto" });
+      gsap.to(text, { color: current?.dataset.logoInk ?? baseInk, duration: 0.3, ease: EASE, overwrite: "auto" });
     };
 
     // The logo spans roughly the top 70px of the viewport
@@ -97,9 +98,9 @@ export default function HeaderLogo({
     lettersRef.current.forEach((el, index) => {
       if (!el) return;
       if (index % 2 === 1) {
-        gsap.to(el, { y: -4, duration: 0.25, ease: "power2.out" });
+        gsap.to(el, { y: -4, duration: 0.25, ease: EASE });
       } else {
-        gsap.to(el, { y: 4, duration: 0.25, ease: "power2.out" });
+        gsap.to(el, { y: 4, duration: 0.25, ease: EASE });
       }
     });
   };
@@ -107,7 +108,7 @@ export default function HeaderLogo({
   const handleMouseLeave = () => {
     lettersRef.current.forEach((el) => {
       if (!el) return;
-      gsap.to(el, { y: 0, duration: 0.4, ease: "power2.out" });
+      gsap.to(el, { y: 0, duration: 0.4, ease: EASE });
     });
   };
 
