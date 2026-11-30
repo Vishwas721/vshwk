@@ -35,4 +35,11 @@ if (typeof window !== "undefined") {
   CustomEase.create(EASE, "M0,0 C0.44,0.05 0.17,1 1,1");
   CustomEase.create(EASE_COLOR, "M0,0 C0.26,0.16 0.1,1 1,1");
   gsap.defaults({ ease: EASE, duration: DUR.base });
+
+  // Reduced motion: every timed animation (entrances, curtain, wipes catching
+  // up with the scroll) runs 3x faster, so movement is brief instead of absent
+  const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const applyRm = () => gsap.globalTimeline.timeScale(rm.matches ? 3 : 1);
+  applyRm();
+  rm.addEventListener("change", applyRm);
 }

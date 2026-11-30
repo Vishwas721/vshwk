@@ -70,8 +70,20 @@ export default function SmoothScrollProvider({
     };
     gsap.ticker.add(update);
     gsap.ticker.lagSmoothing(0);
+
+    // Reduced motion: native wheel scrolling (no smoothing)
+    const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const applyRm = () => {
+      const l = lenisRef.current?.lenis;
+      if (l) l.options.smoothWheel = !rm.matches;
+    };
+    applyRm();
+    const raf = requestAnimationFrame(applyRm);
+    rm.addEventListener("change", applyRm);
     return () => {
       gsap.ticker.remove(update);
+      cancelAnimationFrame(raf);
+      rm.removeEventListener("change", applyRm);
     };
   }, []);
 
@@ -81,8 +93,8 @@ export default function SmoothScrollProvider({
       ref={lenisRef}
       options={{
         autoRaf: false,
-        lerp: 0.08,
-        duration: 1.5,
+        // lerp drives the smoothing (a duration is ignored whenever lerp is set)
+        lerp: 0.09,
         // Touch devices keep native momentum scrolling (smoothing felt floaty on phones)
         syncTouch: false,
       }}
