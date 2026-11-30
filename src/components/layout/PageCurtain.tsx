@@ -64,7 +64,9 @@ export default function PageCurtain() {
   const setPageReady = useUIStore((s) => s.setPageReady);
   const setCurtainArrival = useUIStore((s) => s.setCurtainArrival);
   const lenisRef = useRef(lenis);
-  lenisRef.current = lenis;
+  useEffect(() => {
+    lenisRef.current = lenis;
+  }, [lenis]);
 
   useEffect(() => {
     const curtain = curtainRef.current;
