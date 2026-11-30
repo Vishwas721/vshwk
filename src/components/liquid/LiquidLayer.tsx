@@ -15,8 +15,12 @@ import { scrollVelocityNorm } from "@/lib/scrollVelocity";
  * WebGL nothing changes: the DOM shapes simply stay visible.
  *
  * Shapes are drawn in DOM order (later ones on top), like the DOM itself.
+ *
+ * `fixed`: the canvas covers the viewport instead of the parent. For parents
+ * much taller than the screen (pinned sections), where a parent-sized canvas
+ * would be huge. It only shows while the parent is on screen.
  */
-export default function LiquidLayer({ className = "" }: { className?: string }) {
+export default function LiquidLayer({ className = "", fixed = false }: { className?: string; fixed?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -43,8 +47,9 @@ export default function LiquidLayer({ className = "" }: { className?: string }) 
     let visible = true;
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      canvas.style.visibility = visible ? "" : "hidden";
     });
-    io.observe(canvas);
+    io.observe(host);
 
     const parse = (c: string): [number, number, number] => {
       const m = c.match(/[\d.]+/g);
@@ -114,7 +119,7 @@ export default function LiquidLayer({ className = "" }: { className?: string }) 
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}
+      className={`pointer-events-none ${fixed ? "fixed left-0 top-0 h-screen w-screen" : "absolute inset-0 h-full w-full"} ${className}`}
     />
   );
 }

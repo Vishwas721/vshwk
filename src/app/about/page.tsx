@@ -11,6 +11,7 @@ import BounceLine from "@/components/dom/BounceLine";
 import SkillsMatrixSection from "@/components/about/SkillsMatrixSection";
 import EventsHackathonsSection from "@/components/about/EventsHackathonsSection";
 import CertificatesSection from "@/components/about/CertificatesSection";
+import LiquidLayer from "@/components/liquid/LiquidLayer";
 
 // Register ScrollTrigger client-side
 if (typeof window !== "undefined") {
@@ -341,8 +342,10 @@ export default function AboutPage() {
           {/* Diameter 150vmax: covers the runway's corners from its centre */}
           <div
             ref={horizonCircleRef}
+            data-liquid
             className="absolute top-1/2 left-1/2 w-[150vmax] h-[150vmax] rounded-full bg-[#F37021] z-20 will-change-transform"
           />
+          <LiquidLayer className="z-20" />
         </div>
 
         {/* ─── Events & Hackathons Section: Hermès Orange (#F37021) Horizontal Marquee (z-25) ─── */}
@@ -355,9 +358,12 @@ export default function AboutPage() {
           {/* ─── The Eclipse Inversion: Expanding Black Geometric Void (z-30) ─── */}
           <div
             ref={eclipseCircleRef}
+            data-liquid
             className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[150vw] h-[150vw] rounded-full bg-black z-30 will-change-transform"
             aria-hidden="true"
           />
+          {/* The eclipse grows as liquid (viewport-sized canvas: this wrapper is pinned and tall) */}
+          <LiquidLayer fixed className="z-30" />
         </div>
 
         {/* ─── Certificates Section (z-30, revealed after eclipse expands) ─── */}
