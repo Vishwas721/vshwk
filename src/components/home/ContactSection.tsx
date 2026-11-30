@@ -8,6 +8,7 @@ import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import Link from "next/link";
 import { PROJECTS, projectHref } from "@/data/projects";
+import LiquidLayer from "@/components/liquid/LiquidLayer";
 
 // Register plugins client-side only
 if (typeof window !== "undefined") {
@@ -100,8 +101,11 @@ export default function ContactSection() {
       {/* ─── Step 1: Expanding bubble (palette card colour) ─── */}
       <div
         ref={pinkBubbleRef}
+        data-liquid
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200vw] h-[200vw] max-[767px]:w-[160vh] max-[767px]:h-[160vh] rounded-full bg-[var(--pal-card)] -z-10"
       />
+      {/* The bubble above grows as liquid */}
+      <LiquidLayer className="-z-10" />
 
       {/* ─── Main Content Container (Full Width Edge-to-Edge) ─── */}
       <div className="relative z-10 w-full flex flex-col justify-between min-h-[85vh]">
