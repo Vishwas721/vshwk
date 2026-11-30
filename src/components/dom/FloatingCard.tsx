@@ -71,22 +71,6 @@ export default function FloatingCard({ className = "", style }: FloatingCardProp
 
     card.addEventListener("mousemove", handleMouseMove, { passive: true });
 
-    // Entrance animation matching legacy mvItemViewIn:
-    if (innerRef.current) {
-      gsap.fromTo(
-        innerRef.current,
-        { x: -70, opacity: 0, rotateZ: 20 },
-        {
-          duration: 1.2,
-          delay: 0.5,
-          x: 0,
-          opacity: 1,
-          rotateZ: 8,
-          ease: EASE,
-        }
-      );
-    }
-
     // Subscribe to unified mouse coordinator for per-frame tilt smoothing
     // (quickTo reuses one tween per axis instead of creating one per frame)
     const inner = innerRef.current;
@@ -104,6 +88,21 @@ export default function FloatingCard({ className = "", style }: FloatingCardProp
       unsubscribe();
     };
   }, [handleMouseMove]);
+
+  // Entrance (legacy mvItemViewIn) waits hidden until the page is uncovered
+  const isPageReady = useUIStore((state) => state.isPageReady);
+  useEffect(() => {
+    const inner = innerRef.current;
+    if (!inner) return;
+    if (!isPageReady) {
+      gsap.set(inner, { x: -70, opacity: 0, rotateZ: 20 });
+      return;
+    }
+    const tween = gsap.to(inner, { duration: 2.0, delay: 0.42, x: 0, opacity: 1, rotateZ: 8, ease: EASE });
+    return () => {
+      tween.kill();
+    };
+  }, [isPageReady]);
 
   const startTransition = useUIStore((state) => state.startTransition);
   const isTransitioning = useUIStore((state) => state.isTransitioning);

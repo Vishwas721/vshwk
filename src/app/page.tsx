@@ -6,6 +6,7 @@ import { EASE } from "@/lib/motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { mouseCoordinator } from "@/lib/mouseCoordinator";
+import { useUIStore } from "@/store/useUIStore";
 import FloatingCard from "@/components/dom/FloatingCard";
 import BounceLine from "@/components/dom/BounceLine";
 import HeaderLogo from "@/components/dom/HeaderLogo";
@@ -66,13 +67,8 @@ export default function Home() {
         force3D: true,
       });
 
-      // Initial Entrance Reveal from 0 to baseline 1
-      gsap.from(yellowCircle, {
-        scale: 0,
-        duration: 1.1,
-        delay: 0.2,
-        ease: EASE,
-      });
+      // Small bubble waits hidden; it grows in once the page is uncovered (effect below)
+      if (!useUIStore.getState().isPageReady) gsap.set(yellowCircle, { scale: 0 });
 
       // Scroll-based expansion: assumes scale: 1 baseline in CSS, scales smoothly on scroll
       gsap.to(blueCircle, {
@@ -101,6 +97,17 @@ export default function Home() {
     },
     { scope: heroRef }
   );
+
+  // ─── Small bubble grows in as the page is uncovered ───
+  const isPageReady = useUIStore((s) => s.isPageReady);
+  useEffect(() => {
+    const yellowCircle = yellowCircleRef.current;
+    if (!yellowCircle || !isPageReady) return;
+    const tween = gsap.to(yellowCircle, { scale: 1, duration: 1.2, delay: 0.2, ease: EASE });
+    return () => {
+      tween.kill();
+    };
+  }, [isPageReady]);
 
   // ─── Subtle Mouse Parallax subscribed to unified mouseCoordinator ───
   useEffect(() => {

@@ -3,6 +3,7 @@
 import React, { useRef, useEffect, useState } from "react";
 import gsap from "gsap";
 import { EASE } from "@/lib/motion";
+import { useUIStore } from "@/store/useUIStore";
 
 interface BounceLineProps {
   width: number;
@@ -53,6 +54,8 @@ export default function BounceLine({
     pathRef.current.setAttribute("d", `M 0,${baseLine} Q ${x},${y} ${width},${baseLine}`);
   };
 
+  const isPageReady = useUIStore((s) => s.isPageReady);
+
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
@@ -62,19 +65,23 @@ export default function BounceLine({
       scaleX: 0,
       transformOrigin: origin,
     });
-
-    // Reveal animation matching legacy fadeInAnimation
-    if (autoPlay) {
-      gsap.to(svg, {
-        duration: 1.0,
-        delay,
-        ease: EASE,
-        scaleX: 1,
-      });
-    }
-
     updatePath();
-  }, [width, origin, delay, autoPlay]);
+  }, [width, origin]);
+
+  // Reveal once the page is uncovered (not underneath the loader)
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || !autoPlay || !isPageReady) return;
+    const tween = gsap.to(svg, {
+      duration: 1.0,
+      delay,
+      ease: EASE,
+      scaleX: 1,
+    });
+    return () => {
+      tween.kill();
+    };
+  }, [delay, autoPlay, isPageReady]);
 
   const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     const svg = svgRef.current;

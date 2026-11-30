@@ -3,6 +3,7 @@
 import React, { useRef, useEffect } from "react";
 import gsap from "gsap";
 import { EASE } from "@/lib/motion";
+import { useUIStore } from "@/store/useUIStore";
 import { useLenis } from "lenis/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -38,24 +39,28 @@ export default function HeaderLogo({
   const textRef = useRef<HTMLSpanElement>(null);
   const lenis = useLenis();
 
+  const isPageReady = useUIStore((s) => s.isPageReady);
+
+  // Letters wait hidden, then rise in as the page is uncovered
   useEffect(() => {
-    // Initial entrance animation
     const validLetters = lettersRef.current.filter(Boolean);
-    if (validLetters.length > 0) {
-      gsap.fromTo(
-        validLetters,
-        { y: 50, opacity: 0 },
-        {
-          duration: 1.0,
-          delay: 0.2,
-          y: 0,
-          opacity: 1,
-          stagger: 0.04,
-          ease: EASE,
-        }
-      );
+    if (validLetters.length === 0) return;
+    if (!isPageReady) {
+      gsap.set(validLetters, { y: 50, opacity: 0 });
+      return;
     }
-  }, []);
+    const tween = gsap.to(validLetters, {
+      duration: 1.0,
+      delay: 0.2,
+      y: 0,
+      opacity: 1,
+      stagger: 0.04,
+      ease: EASE,
+    });
+    return () => {
+      tween.kill();
+    };
+  }, [isPageReady]);
 
   // Switch ink while a section that asks for it ([data-logo-ink]) is behind the logo
   useEffect(() => {

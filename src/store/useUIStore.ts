@@ -7,6 +7,9 @@ interface UIState {
   closeSidebar: () => void;
 
   isAppLoaded: boolean;
+  /** True once the loader / page curtain starts uncovering the page: entrances play then */
+  isPageReady: boolean;
+  setPageReady: (ready: boolean) => void;
   isTransitioning: boolean;
   transitionTarget: string | null;
   setAppLoaded: (loaded?: boolean) => void;
@@ -21,6 +24,8 @@ export const useUIStore = create<UIState>((set) => ({
   closeSidebar: () => set({ isSidebarOpen: false }),
 
   isAppLoaded: false,
+  isPageReady: false,
+  setPageReady: (ready) => set({ isPageReady: ready }),
   isTransitioning: false,
   transitionTarget: null,
   setAppLoaded: (loaded = true) => set({ isAppLoaded: loaded }),

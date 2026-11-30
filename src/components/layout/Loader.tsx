@@ -21,6 +21,7 @@ export default function Loader() {
   const isTransitioning = useUIStore((state) => state.isTransitioning);
   const transitionTarget = useUIStore((state) => state.transitionTarget);
   const setAppLoaded = useUIStore((state) => state.setAppLoaded);
+  const setPageReady = useUIStore((state) => state.setPageReady);
   const endTransition = useUIStore((state) => state.endTransition);
 
   // 1. Initial Page Load Animation
@@ -31,6 +32,7 @@ export default function Loader() {
         if (overlayRef.current) {
           gsap.set(overlayRef.current, { yPercent: -100, pointerEvents: "none" });
         }
+        setPageReady(true);
         return;
       }
 
@@ -55,6 +57,9 @@ export default function Loader() {
       // Big bubble blooms past the screen edges, then the overlay lifts away
       tl.to(bigRef.current, { scale: 3.2, duration: 0.7, ease: EASE }, "+=0.05");
       tl.to(textRef.current, { opacity: 0, duration: 0.3 }, "<");
+
+      // Entrances start as the cover starts leaving, so they overlap it
+      tl.call(() => setPageReady(true), undefined, "-=0.15");
 
       // Slide loader overlay out of viewport
       tl.to(
@@ -83,6 +88,7 @@ export default function Loader() {
     if (!isTransitioning || !overlayRef.current) return;
 
     overlayRef.current.style.pointerEvents = "auto";
+    setPageReady(false);
     const counter = { val: 0 };
     if (textRef.current) {
       textRef.current.textContent = "0%";
@@ -131,6 +137,7 @@ export default function Loader() {
 
     if (pathname === target) {
       const timer = setTimeout(() => {
+        setPageReady(true);
         gsap.to(overlayRef.current, {
           yPercent: -100,
           duration: 0.85,
