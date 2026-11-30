@@ -1,20 +1,9 @@
 "use client";
 
-import React, { useRef, useSyncExternalStore } from "react";
+import React, { useRef } from "react";
 import gsap from "gsap";
-import {
-  PALETTES,
-  PALETTE_EVENT,
-  currentPaletteIndex,
-  nextRandomPalette,
-  paletteVars,
-  setPaletteIndex,
-} from "@/lib/palettes";
-
-const subscribe = (cb: () => void) => {
-  window.addEventListener(PALETTE_EVENT, cb);
-  return () => window.removeEventListener(PALETTE_EVENT, cb);
-};
+import { PALETTES, nextRandomPalette, paletteVars, setPaletteIndex } from "@/lib/palettes";
+import { usePaletteIndex } from "@/hooks/usePaletteIndex";
 
 /**
  * PaletteShuffle — shows this visit's colour palette and re-rolls it live.
@@ -22,7 +11,7 @@ const subscribe = (cb: () => void) => {
  * card, about intro and contact section all blend into the new palette.
  */
 export default function PaletteShuffle({ className = "" }: { className?: string }) {
-  const index = useSyncExternalStore(subscribe, currentPaletteIndex, () => 0);
+  const index = usePaletteIndex();
   const iconRef = useRef<HTMLSpanElement>(null);
   const busy = useRef(false);
   const p = PALETTES[index];

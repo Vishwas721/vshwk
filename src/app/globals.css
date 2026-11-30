@@ -24,6 +24,7 @@
   --pal-ink: #0d4c82;
   --pal-card: #ffabb7;
   --pal-card-ink: #c21e4c;
+  --pal-name: "Lagoon & Sunbeam";
 
   --font-custom-condensed: 'Six Caps', sans-serif;
   --font-six-caps: 'Six Caps', sans-serif;
@@ -71,4 +72,9 @@ body::-webkit-scrollbar {
     left: var(--left-d, auto);
     right: var(--right-d, auto);
   }
+}
+
+/* Palette name shown before React hydrates (set by the head script) */
+.pal-name::after {
+  content: var(--pal-name);
 }

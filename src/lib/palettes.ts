@@ -71,12 +71,14 @@ const VARS: [keyof Palette, string][] = [
  */
 export const paletteInitScript = `(function(){try{
 var P=${JSON.stringify(PALETTES.map((p) => VARS.map(([k]) => p[k])))};
+var N=${JSON.stringify(PALETTES.map((p) => p.name))};
 var V=${JSON.stringify(VARS.map(([, v]) => v))};
 var last=-1;try{last=parseInt(localStorage.getItem("${STORAGE_KEY}"),10);}catch(e){}
 var i=Math.floor(Math.random()*P.length);
 if(P.length>1&&i===last){i=(i+1+Math.floor(Math.random()*(P.length-1)))%P.length;}
 try{localStorage.setItem("${STORAGE_KEY}",String(i));}catch(e){}
 var s=document.documentElement.style;for(var k=0;k<V.length;k++){s.setProperty(V[k],P[i][k]);}
+s.setProperty("--pal-name",JSON.stringify(N[i]));
 document.documentElement.setAttribute("data-palette",String(i));
 }catch(e){}})();`;
 
@@ -91,6 +93,7 @@ export function currentPaletteIndex(): number {
 export function setPaletteIndex(i: number) {
   const root = document.documentElement;
   VARS.forEach(([k, v]) => root.style.setProperty(v, PALETTES[i][k]));
+  root.style.setProperty("--pal-name", JSON.stringify(PALETTES[i].name));
   root.dataset.palette = String(i);
   try {
     localStorage.setItem(STORAGE_KEY, String(i));
