@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import React, { useRef } from "react";
 import gsap from "gsap";
 import { EASE } from "@/lib/motion";
 import { useGSAP } from "@gsap/react";
@@ -14,15 +13,9 @@ export default function Loader() {
   const bigRef = useRef<HTMLDivElement>(null);
   const smallRef = useRef<HTMLDivElement>(null);
 
-  const router = useRouter();
-  const pathname = usePathname();
-
   const isAppLoaded = useUIStore((state) => state.isAppLoaded);
-  const isTransitioning = useUIStore((state) => state.isTransitioning);
-  const transitionTarget = useUIStore((state) => state.transitionTarget);
   const setAppLoaded = useUIStore((state) => state.setAppLoaded);
   const setPageReady = useUIStore((state) => state.setPageReady);
-  const endTransition = useUIStore((state) => state.endTransition);
 
   // 1. Initial Page Load Animation
   useGSAP(
@@ -82,79 +75,6 @@ export default function Loader() {
     },
     { scope: overlayRef }
   );
-
-  // 2. Route Transition In Animation (when pink card is clicked)
-  useEffect(() => {
-    if (!isTransitioning || !overlayRef.current) return;
-
-    overlayRef.current.style.pointerEvents = "auto";
-    setPageReady(false);
-    const counter = { val: 0 };
-    if (textRef.current) {
-      textRef.current.textContent = "0%";
-    }
-    gsap.set([bigRef.current, smallRef.current], { scale: 0 });
-    gsap.set(textRef.current, { opacity: 1 });
-
-    const tl = gsap.timeline();
-
-    // Slide overlay in from bottom
-    tl.fromTo(
-      overlayRef.current,
-      { yPercent: 100 },
-      {
-        yPercent: 0,
-        duration: 0.55,
-        ease: EASE,
-      }
-    );
-
-    // Bubbles fill with the counter
-    tl.to(smallRef.current, { scale: 1, duration: 1.1, ease: EASE }, "<0.2");
-    tl.to(bigRef.current, { scale: 1, duration: 1.4, ease: EASE }, "<");
-
-    // Animate counter from 0 to 100
-    tl.to(counter, {
-      val: 100,
-      duration: 1.4,
-      ease: EASE,
-      onUpdate: () => {
-        if (textRef.current) {
-          textRef.current.textContent = `${Math.floor(counter.val)}%`;
-        }
-      },
-      onComplete: () => {
-        const target = transitionTarget || "/about";
-        router.push(target);
-      },
-    }, "<"); // count alongside the bubbles, not after them
-  }, [isTransitioning, transitionTarget, router]);
-
-  // 3. Route Transition Out Animation (after arriving on destination route)
-  useEffect(() => {
-    if (!isTransitioning || !overlayRef.current) return;
-    const target = transitionTarget || "/about";
-
-    if (pathname === target) {
-      const timer = setTimeout(() => {
-        setPageReady(true);
-        gsap.to(overlayRef.current, {
-          yPercent: -100,
-          duration: 0.85,
-          ease: EASE,
-          onComplete: () => {
-            endTransition();
-            if (overlayRef.current) {
-              overlayRef.current.style.pointerEvents = "none";
-            }
-            gsap.set([bigRef.current, smallRef.current], { scale: 0 });
-          },
-        });
-      }, 150);
-
-      return () => clearTimeout(timer);
-    }
-  }, [pathname, isTransitioning, transitionTarget, endTransition]);
 
   return (
     <div

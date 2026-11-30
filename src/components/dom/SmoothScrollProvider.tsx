@@ -22,18 +22,17 @@ interface SmoothScrollProviderProps {
 
 function LenisScrollController() {
   const isAppLoaded = useUIStore((state) => state.isAppLoaded);
-  const isTransitioning = useUIStore((state) => state.isTransitioning);
   const lenis = useLenis();
 
   useEffect(() => {
     if (!lenis) return;
 
-    if (!isAppLoaded || isTransitioning) {
+    if (!isAppLoaded) {
       lenis.stop();
     } else {
       lenis.start();
     }
-  }, [lenis, isAppLoaded, isTransitioning]);
+  }, [lenis, isAppLoaded]);
 
   useEffect(() => {
     if (!lenis) return;

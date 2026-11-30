@@ -13,11 +13,7 @@ interface UIState {
   /** True when the current page was reached through the page curtain */
   curtainArrival: boolean;
   setCurtainArrival: (v: boolean) => void;
-  isTransitioning: boolean;
-  transitionTarget: string | null;
   setAppLoaded: (loaded?: boolean) => void;
-  startTransition: (target?: string) => void;
-  endTransition: () => void;
 }
 
 export const useUIStore = create<UIState>((set) => ({
@@ -31,10 +27,5 @@ export const useUIStore = create<UIState>((set) => ({
   setPageReady: (ready) => set({ isPageReady: ready }),
   curtainArrival: false,
   setCurtainArrival: (v) => set({ curtainArrival: v }),
-  isTransitioning: false,
-  transitionTarget: null,
   setAppLoaded: (loaded = true) => set({ isAppLoaded: loaded }),
-  startTransition: (target = "/about") =>
-    set({ isTransitioning: true, transitionTarget: target }),
-  endTransition: () => set({ isTransitioning: false, transitionTarget: null }),
 }));
