@@ -511,7 +511,15 @@ const SelectedProjectsSection = forwardRef<
             scrub: 0.8,
             invalidateOnRefresh: true,
             snap: {
-              snapTo: "labels",
+              // Settle on the intro or a whole project; past the last project
+              // the exit wipe scrolls freely (snapping there parked the page on
+              // a blank screen)
+              snapTo: (value: number) => {
+                const d = masterTl.duration();
+                const stops = ["intro", "p1", "p2", "p3"].map((l) => (masterTl.labels[l] ?? 0) / d);
+                if (value > stops[3] + 0.02) return value;
+                return stops.reduce((a, b) => (Math.abs(b - value) < Math.abs(a - value) ? b : a));
+              },
               duration: { min: 0.6, max: 1.0 },
               delay: 0.08,
               ease: EASE,
