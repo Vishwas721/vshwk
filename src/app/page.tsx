@@ -146,7 +146,7 @@ export default function Home() {
         <section ref={heroRef} className="relative w-full min-h-screen z-0">
           {/* ─── Background Blobs Layer (Z-Index: 0, securely behind typography & card) ─── */}
           <div className="absolute inset-0 pointer-events-none z-0 overflow-visible">
-            {/* Yellow Circle: hero-bg-circle-01 ($yellow: #ffd955) */}
+            {/* Small bubble: hero-bg-circle-01 (palette secondary) */}
             <div
               ref={yellowParallaxRef}
               className="absolute pointer-events-none z-0 will-change-transform"
@@ -157,7 +157,7 @@ export default function Home() {
             >
               <div
                 ref={yellowCircleRef}
-                className="rounded-full bg-[#ffd955] will-change-transform"
+                className="rounded-full bg-[var(--pal-secondary)] will-change-transform"
                 style={{
                   width: "clamp(520px, 64.06vw, 950px)",
                   height: "clamp(520px, 64.06vw, 950px)",
@@ -166,7 +166,7 @@ export default function Home() {
               />
             </div>
 
-            {/* Blue Circle: hero-bg-circle-02 ($lightBlue: #55b1ff) */}
+            {/* Big bubble: hero-bg-circle-02 (palette primary) */}
             <div
               ref={blueParallaxRef}
               className="absolute pointer-events-none z-0 will-change-transform"
@@ -177,7 +177,7 @@ export default function Home() {
             >
               <div
                 ref={blueCircleRef}
-                className="rounded-full bg-[#55b1ff] will-change-transform pointer-events-none select-none"
+                className="rounded-full bg-[var(--pal-primary)] will-change-transform pointer-events-none select-none"
                 style={{
                   width: "clamp(680px, 80.78vw, 1250px)",
                   height: "clamp(680px, 80.78vw, 1250px)",

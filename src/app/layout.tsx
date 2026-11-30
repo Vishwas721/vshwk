@@ -9,6 +9,7 @@ import Sidebar from "@/components/layout/Sidebar";
 import SidebarNavigation from "@/components/dom/SidebarNavigation";
 import PagePushWrapper from "@/components/layout/PagePushWrapper";
 import Loader from "@/components/layout/Loader";
+import { paletteInitScript } from "@/lib/palettes";
 
 const sidebarTitle = localFont({
   src: "../../public/fonts/SixCaps-Regular.woff2",
@@ -32,9 +33,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      // the palette script below sets CSS variables on <html> before hydration
+      suppressHydrationWarning
       className={`${sidebarTitle.variable} ${sixCaps.variable} ${sidebarBody.variable} w-full overflow-x-hidden bg-[#f0efeb]`}
     >
       <head>
+        {/* Pick this visit's colour palette before first paint (no flash) */}
+        <script dangerouslySetInnerHTML={{ __html: paletteInitScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

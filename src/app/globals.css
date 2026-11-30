@@ -17,6 +17,14 @@
 }
 
 :root {
+  /* Landing palette (randomised per visit by the inline script in layout.tsx;
+     these defaults are the original "Lagoon & Sunbeam" look) */
+  --pal-primary: #55b1ff;
+  --pal-secondary: #ffd955;
+  --pal-ink: #0d4c82;
+  --pal-card: #ffabb7;
+  --pal-card-ink: #c21e4c;
+
   --font-custom-condensed: 'Six Caps', sans-serif;
   --font-six-caps: 'Six Caps', sans-serif;
   --font-sidebar-title: 'Six Caps', sans-serif;

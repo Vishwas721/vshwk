@@ -16,7 +16,7 @@ import { useUIStore } from "@/store/useUIStore";
  * - Layering: The readable description text sits at z-10 with clean flex spacing,
  *   while the large Six Caps 'VSHWSK' text acts as a true background watermark (opacity-25, z-0)
  *   to eliminate any collision or overwriting
- * - Colors: bg #ffabb7 ($thinPink), accent #d32254 ($darkPink), text #302c1a ($black)
+ * - Colors: palette card / cardInk (randomised per visit), text #302c1a
  */
 interface FloatingCardProps {
   className?: string;
@@ -140,7 +140,7 @@ export default function FloatingCard({ className = "", style }: FloatingCardProp
       >
         <div
           ref={innerRef}
-          className="w-full h-full rounded-[14px] p-[18px_14px] sm:p-[20px_16px] md:p-[24px_18px] relative overflow-hidden bg-[#ffabb7] text-[#302c1a] will-change-transform shadow-[0_20px_50px_rgba(48,44,26,0.18)]"
+          className="w-full h-full rounded-[14px] p-[18px_14px] sm:p-[20px_16px] md:p-[24px_18px] relative overflow-hidden bg-[var(--pal-card)] text-[#302c1a] will-change-transform shadow-[0_20px_50px_rgba(48,44,26,0.18)]"
           style={{
             transformStyle: "preserve-3d",
             transform: "rotate(8deg)",
@@ -151,16 +151,16 @@ export default function FloatingCard({ className = "", style }: FloatingCardProp
           <div className="relative z-10 h-full flex flex-col justify-between">
             {/* Top: Name section peeking near the date line */}
             <div>
-              <span className="block text-[24px] md:text-[30px] leading-[0.9] text-[#fff] font-[helvetica,Arial,sans-serif] indent-[-4px]">
+              <span className="block text-[24px] md:text-[30px] leading-[0.9] text-[var(--pal-card-ink)] font-[helvetica,Arial,sans-serif] indent-[-4px]">
                 ・
               </span>
-              <span className="block text-[14px] md:text-[17px] font-medium leading-[1.2] text-[#fff] font-[helvetica,Arial,sans-serif] tracking-[0.02em]">
+              <span className="block text-[14px] md:text-[17px] font-medium leading-[1.2] text-[var(--pal-card-ink)] font-[helvetica,Arial,sans-serif] tracking-[0.02em]">
                 VISHWAS K
               </span>
             </div>
 
             {/* Middle: Cleanly legible description lines with zero watermark collision */}
-            <div className="text-[#d32254] font-[helvetica,Arial,sans-serif] text-[10px] md:text-[11.5px] font-semibold tracking-[0.03em] leading-[1.32] my-auto">
+            <div className="text-[var(--pal-card-ink)] font-[helvetica,Arial,sans-serif] text-[10px] md:text-[11.5px] font-semibold tracking-[0.03em] leading-[1.32] my-auto">
               <span className="block">YOU CAN CLICK AND,</span>
               <span className="block">EXPLORE ABOUT ME.</span>
               <span className="block">BY THE WAY,</span>
@@ -170,14 +170,14 @@ export default function FloatingCard({ className = "", style }: FloatingCardProp
 
             {/* Bottom subtitle indicator */}
             <div className="text-right pb-1">
-              <span className="text-[9px] md:text-[11px] font-bold font-[helvetica,Arial,sans-serif] tracking-[0.06em] text-[#d32254]">
+              <span className="text-[9px] md:text-[11px] font-bold font-[helvetica,Arial,sans-serif] tracking-[0.06em] text-[var(--pal-card-ink)]">
                 (ABOUT ME)
               </span>
             </div>
           </div>
 
           {/* Layer 2: Background Watermark Text (z-0, opacity-25) */}
-          <div className="absolute bottom-[-8px] left-0 w-full z-0 pointer-events-none select-none overflow-hidden text-[#d32254] opacity-25">
+          <div className="absolute bottom-[-8px] left-0 w-full z-0 pointer-events-none select-none overflow-hidden text-[var(--pal-card-ink)] opacity-25">
             <span
               className="block text-[75px] md:text-[105px] leading-[0.8] tracking-[-0.01em]"
               style={{ fontFamily: "var(--font-six-caps)" }}

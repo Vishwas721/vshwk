@@ -416,7 +416,7 @@ export interface SelectedProjectsSectionProps
  * SelectedProjectsSection
  *
  * Implements:
- * 1. Pinned Base Layer: Blue About background (#55b1ff).
+ * 1. Pinned Base Layer: the about-intro background (palette primary).
  * 2. Unified Expanding Circular Bubble Wipes (clipPath circle(150% at 50% 50%)):
  *    - Blue About -> SummAID (Ice Blue #E3EAF4)
  *    - SummAID -> Privex (Matcha Green #E4F0E8)
@@ -611,11 +611,11 @@ const SelectedProjectsSection = forwardRef<
       {/* ─── Master Pinned Container with Virtual Scroll Track ─── */}
       <div
         ref={masterWrapperRef}
-        className="h-screen w-full relative overflow-hidden bg-[#55b1ff]"
+        className="h-screen w-full relative overflow-hidden bg-[var(--pal-primary)]"
       >
-        {/* ─── Pinned Base Layer: Blue background from About section (#55b1ff) ─── */}
+        {/* ─── Pinned Base Layer: background from the about intro (palette primary) ─── */}
         <div
-          className="absolute inset-0 w-full h-full bg-[#55b1ff] z-0 pointer-events-none"
+          className="absolute inset-0 w-full h-full bg-[var(--pal-primary)] z-0 pointer-events-none"
           aria-hidden="true"
         />
 

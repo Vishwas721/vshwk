@@ -195,7 +195,7 @@ export default function HomeBriefAbout() {
       ref={sectionRef}
       id="about-section"
       aria-label="About brief introduction"
-      className="relative w-full bg-[#55b1ff] select-none z-10 overflow-hidden md:overflow-visible"
+      className="relative w-full bg-[var(--pal-primary)] select-none z-10 overflow-hidden md:overflow-visible"
     >
       {/* 
         .about-inner padding extracted from legacy SCSS:
@@ -220,7 +220,7 @@ export default function HomeBriefAbout() {
             - SP (<= 767px): width: auto, margin: 0 0 54px 0, padding: 0 vw_sp(20) = 0 2.667vw, font-size: vw_sp(120) = 16vw, white-space: nowrap
           */}
           <h2
-            className="relative text-[#0d4c82] uppercase mb-[85px] max-[767px]:mb-[54px]
+            className="relative text-[var(--pal-ink)] uppercase mb-[85px] max-[767px]:mb-[54px]
               w-[85.156vw] max-[1280px]:w-[83.594vw] max-[1028px]:w-[77.969vw] max-[767px]:w-auto
               pl-[40px] pr-[56px] max-[1280px]:pl-[3.125vw] max-[1280px]:pr-[4.375vw] max-[767px]:px-[2.667vw]
               text-[6.25vw] max-[1280px]:text-[5.938vw] max-[1028px]:text-[5.469vw] max-[767px]:text-[16vw]
@@ -307,14 +307,14 @@ export default function HomeBriefAbout() {
               <BounceLine
                 width={1000}
                 origin="left"
-                strokeColor="#0d4c82"
+                strokeColor="currentColor"
                 autoPlay={false}
                 className="about-bounce-line"
               />
             </div>
 
             {/* ─── Mobile Static Underline ─── */}
-            <span className="block md:hidden absolute bottom-[-34px] right-[2.667vw] w-[calc(100%-5.333vw)] h-[1px] bg-[#0d4c82]" />
+            <span className="block md:hidden absolute bottom-[-34px] right-[2.667vw] w-[calc(100%-5.333vw)] h-[1px] bg-[var(--pal-ink)]" />
           </h2>
 
           {/* ─── Right-Aligned Footer Text Block ─── */}
@@ -326,7 +326,7 @@ export default function HomeBriefAbout() {
             - SP (<= 767px): width: calc(270px + vw_sp(20)), margin: 0 0 0 auto, padding: 0 vw_sp(20), font-size: 10px, line-height: 1.3
           */}
           <p
-            className="text-[#0d4c82] text-right font-[helvetica,Arial,sans-serif] tracking-[0.02em]
+            className="text-[var(--pal-ink)] text-right font-[helvetica,Arial,sans-serif] tracking-[0.02em]
               w-[85.156vw] max-[1280px]:w-[83.594vw] max-[1028px]:w-[77.969vw] max-[767px]:w-[calc(270px+2.667vw)] max-[767px]:ml-auto
               pl-[40px] pr-[56px] max-[1280px]:pl-[3.125vw] max-[1280px]:pr-[5.859vw] max-[1028px]:pl-[40px] max-[1028px]:pr-[12.5vw] max-[767px]:px-[2.667vw]
               text-[12px] max-[767px]:text-[10px] max-[767px]:leading-[1.3]"

@@ -97,10 +97,10 @@ export default function ContactSection() {
       id="contact"
       className="relative isolate w-full min-h-screen overflow-hidden bg-transparent pt-28 md:pt-40 pb-16 md:pb-24 select-none"
     >
-      {/* ─── Step 1: Expanding Pink Circle Element (#ffabb7) ─── */}
+      {/* ─── Step 1: Expanding bubble (palette card colour) ─── */}
       <div
         ref={pinkBubbleRef}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200vw] h-[200vw] max-[767px]:w-[160vh] max-[767px]:h-[160vh] rounded-full bg-[#ffabb7] -z-10"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200vw] h-[200vw] max-[767px]:w-[160vh] max-[767px]:h-[160vh] rounded-full bg-[var(--pal-card)] -z-10"
       />
 
       {/* ─── Main Content Container (Full Width Edge-to-Edge) ─── */}
@@ -108,10 +108,10 @@ export default function ContactSection() {
         {/* Read Badge ("・ SAY HI") */}
         <div className="w-[90vw] mx-auto mb-4 md:mb-6">
           <div className="flex items-center gap-2">
-            <span className="text-sm md:text-base font-bold text-[#cf1146]">
+            <span className="text-sm md:text-base font-bold text-[var(--pal-card-ink)]">
               ・
             </span>
-            <span className="text-xs md:text-sm font-mono tracking-[0.25em] uppercase text-[#cf1146] opacity-80">
+            <span className="text-xs md:text-sm font-mono tracking-[0.25em] uppercase text-[var(--pal-card-ink)] opacity-80">
               SAY HI
             </span>
           </div>
@@ -120,7 +120,7 @@ export default function ContactSection() {
         {/* ─── Steps 1, 2, 3: Flush Typographic Block (Strict w-[90vw] mx-auto) ─── */}
         <div className="w-full flex flex-col items-center justify-center select-none overflow-hidden">
           <div
-            className="flex flex-col items-center justify-center font-custom-condensed text-[#cf1146] uppercase leading-none w-[90vw] mx-auto"
+            className="flex flex-col items-center justify-center font-custom-condensed text-[var(--pal-card-ink)] uppercase leading-none w-[90vw] mx-auto"
             style={{ fontFamily: "var(--font-six-caps)" }}
           >
             {/* 17 chars -> needs large size */}
@@ -157,10 +157,10 @@ export default function ContactSection() {
             {/* Left Index Menu */}
             <div className="relative z-20">
               <div className="flex items-center gap-2 mb-3 sm:mb-5">
-                <span className="text-xs sm:text-sm font-bold text-[#cf1146]">
+                <span className="text-xs sm:text-sm font-bold text-[var(--pal-card-ink)]">
                   ・
                 </span>
-                <span className="text-xs sm:text-sm font-mono tracking-[0.25em] uppercase text-[#cf1146]/70">
+                <span className="text-xs sm:text-sm font-mono tracking-[0.25em] uppercase text-[var(--pal-card-ink)]/70">
                   INDEX
                 </span>
               </div>
@@ -170,10 +170,10 @@ export default function ContactSection() {
                   <li key={project.slug}>
                     <Link
                       href={projectHref(project.slug)}
-                      className="group flex items-center gap-2 text-[12px] sm:text-[13px] tracking-[0.06em] uppercase text-[#cf1146] transition-all duration-200 hover:text-black py-0.5"
+                      className="group flex items-center gap-2 text-[12px] sm:text-[13px] tracking-[0.06em] uppercase text-[var(--pal-card-ink)] transition-all duration-200 hover:text-black py-0.5"
                     >
                       {/* Active/Hover Dot Indicator */}
-                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#cf1146] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--pal-card-ink)] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                       <span className="group-hover:translate-x-1 group-hover:font-semibold transition-transform duration-200">
                         {project.name}
                       </span>
@@ -186,7 +186,7 @@ export default function ContactSection() {
             {/* Giant Bottom Name anchoring right side */}
             <div className="relative z-0 select-none pointer-events-none md:text-right overflow-hidden leading-none">
               <span
-                className="block font-custom-condensed text-[clamp(4.5rem,18vw,20rem)] leading-[0.74] uppercase text-[#cf1146] opacity-90"
+                className="block font-custom-condensed text-[clamp(4.5rem,18vw,20rem)] leading-[0.74] uppercase text-[var(--pal-card-ink)] opacity-90"
                 style={{ fontFamily: "var(--font-six-caps)" }}
               >
                 VISHWAS K
@@ -195,7 +195,7 @@ export default function ContactSection() {
           </div>
 
           {/* Bottom Footer Line */}
-          <div className="mt-12 pt-6 border-t border-[#cf1146]/20 flex flex-col sm:flex-row justify-between items-center text-[10px] sm:text-xs font-mono uppercase tracking-widest text-[#cf1146]/60 w-full">
+          <div className="mt-12 pt-6 border-t border-[var(--pal-card-ink)]/20 flex flex-col sm:flex-row justify-between items-center text-[10px] sm:text-xs font-mono uppercase tracking-widest text-[var(--pal-card-ink)]/60 w-full">
             <span>© 2026 VISHWAS K. ALL RIGHTS RESERVED.</span>
           </div>
         </div>
