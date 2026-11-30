@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -12,6 +12,8 @@ import SkillsMatrixSection from "@/components/about/SkillsMatrixSection";
 import EventsHackathonsSection from "@/components/about/EventsHackathonsSection";
 import CertificatesSection from "@/components/about/CertificatesSection";
 import LiquidLayer from "@/components/liquid/LiquidLayer";
+import KineticText from "@/components/dom/KineticText";
+import { useUIStore } from "@/store/useUIStore";
 
 // Register ScrollTrigger client-side
 if (typeof window !== "undefined") {
@@ -48,6 +50,31 @@ export default function AboutPage() {
   const heroSectionRef = useRef<HTMLElement>(null);
   const heroSpacerRef = useRef<HTMLDivElement>(null);
   const heroShadeRef = useRef<HTMLDivElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+
+  // ─── Headline: masked line reveal once the page is uncovered ───
+  const isPageReady = useUIStore((s) => s.isPageReady);
+  useLayoutEffect(() => {
+    // Lines wait hidden (tilted, below their masks) until the cover lifts
+    if (useUIStore.getState().isPageReady) return;
+    const mobile = window.matchMedia("(max-width: 767px)").matches;
+    headlineRef.current?.querySelectorAll<HTMLElement>(".about-mask").forEach((mask) => {
+      gsap.set(mask, { rotate: Number(mask.dataset.rot) });
+      gsap.set(mask.querySelector(".about-line"), { yPercent: mobile ? 127 : 105 });
+    });
+  }, []);
+  useEffect(() => {
+    if (!isPageReady) return;
+    const tl = gsap.timeline();
+    headlineRef.current?.querySelectorAll<HTMLElement>(".about-mask").forEach((mask) => {
+      const at = Number(mask.dataset.start);
+      tl.to(mask, { rotate: 0, duration: 2.0, ease: EASE }, at);
+      tl.to(mask.querySelector(".about-line"), { yPercent: 0, duration: 1.0, ease: EASE }, at);
+    });
+    return () => {
+      tl.kill();
+    };
+  }, [isPageReady]);
   const skillsWrapperRef = useRef<HTMLDivElement>(null);
   const skillsMatrixRef = useRef<HTMLElement>(null);
   const horizonSpacerRef = useRef<HTMLDivElement>(null);
@@ -232,6 +259,7 @@ export default function AboutPage() {
 
               {/* Massive Typography Lines */}
               <h1
+                ref={headlineRef}
                 data-kinetic
                 className="relative uppercase leading-[0.88] tracking-[-0.002em] text-[#302c1a] select-none"
                 style={{ fontFamily: "var(--font-six-caps)" }}
@@ -239,32 +267,32 @@ export default function AboutPage() {
                 {/* Line 1: HELLO, WORLD */}
                 <div className="relative block mb-6 md:mb-8 max-w-[clamp(400px,50vw,600px)]">
                   <BounceLine width={470} origin="left" strokeColor="#302c1a" />
-                  <span className="block text-[clamp(4rem,13vw,10.5rem)] pt-2 md:pt-4">
-                    HELLO, WORLD
+                  <span className="about-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-left text-[clamp(4rem,13vw,10.5rem)] pt-2 md:pt-4" data-rot="3" data-start="0">
+                    <span className="about-line block"><KineticText text="HELLO, WORLD" /></span>
                   </span>
                 </div>
 
                 {/* Line 2: VISHWAS K */}
                 <div className="relative block mb-6 md:mb-8 ml-0 sm:ml-[clamp(0px,12vw,160px)] max-w-[clamp(500px,65vw,820px)]">
                   <BounceLine width={820} origin="right" strokeColor="#302c1a" />
-                  <span className="block text-[clamp(4rem,13vw,10.5rem)] pt-2 md:pt-4">
-                    VISHWAS K
+                  <span className="about-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-right text-[clamp(4rem,13vw,10.5rem)] pt-2 md:pt-4" data-rot="-3" data-start="0.12">
+                    <span className="about-line block"><KineticText text="VISHWAS K" /></span>
                   </span>
                 </div>
 
                 {/* Line 3: IS FULL-STACK */}
                 <div className="relative block mb-6 md:mb-8 ml-0 sm:ml-[clamp(0px,22vw,300px)] max-w-[clamp(550px,70vw,900px)]">
                   <BounceLine width={900} origin="left" strokeColor="#302c1a" />
-                  <span className="block text-[clamp(4rem,13vw,10.5rem)] pt-2 md:pt-4">
-                    IS FULL-STACK
+                  <span className="about-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-left text-[clamp(4rem,13vw,10.5rem)] pt-2 md:pt-4" data-rot="3" data-start="0.24">
+                    <span className="about-line block"><KineticText text="IS FULL-STACK" /></span>
                   </span>
                 </div>
 
                 {/* Line 4: AI ENGINEER AT REVA */}
                 <div className="relative block ml-0 sm:ml-[clamp(0px,8vw,120px)] max-w-[clamp(650px,85vw,1100px)]">
                   <BounceLine width={1100} origin="right" strokeColor="#302c1a" />
-                  <span className="block text-[clamp(3.5rem,11.5vw,9.5rem)] pt-2 md:pt-4">
-                    AND AI ENGINEER
+                  <span className="about-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-right text-[clamp(3.5rem,11.5vw,9.5rem)] pt-2 md:pt-4" data-rot="-3" data-start="0.36">
+                    <span className="about-line block"><KineticText text="AND AI ENGINEER" /></span>
                   </span>
                 </div>
               </h1>

@@ -8,6 +8,7 @@ import { useLenis } from "lenis/react";
 import { EASE, EASE_COLOR } from "@/lib/motion";
 import { useUIStore } from "@/store/useUIStore";
 import { LiquidClip } from "@/lib/liquid/LiquidClip";
+import { holdFixed } from "@/lib/holdFixed";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -15,14 +16,14 @@ if (typeof window !== "undefined") {
 
 /** Navigate with the curtain from anywhere (e.g. non-link click handlers) */
 export const CURTAIN_EVENT = "vk:navigate";
-type NavDetail = { href: string; from?: HTMLElement | null };
+type NavDetail = { href: string; from?: HTMLElement | null; liquid?: boolean };
 /**
  * `from`: an element that grows into the next page (shared-element morph):
  * its box expands to fill the screen in its own colour, shifting to the
  * destination's background, instead of the curtain rising from below.
  */
-export function curtainNavigate(href: string, from?: HTMLElement | null) {
-  window.dispatchEvent(new CustomEvent<NavDetail>(CURTAIN_EVENT, { detail: { href, from } }));
+export function curtainNavigate(href: string, from?: HTMLElement | null, opts?: { liquid?: boolean }) {
+  window.dispatchEvent(new CustomEvent<NavDetail>(CURTAIN_EVENT, { detail: { href, from, liquid: opts?.liquid } }));
 }
 
 // Background of each destination: the curtain *is* the next page's colour,
@@ -73,6 +74,8 @@ export default function PageCurtain() {
   const pending = useRef<{ path: string; hash: string } | null>(null);
   const busy = useRef(false);
   const clipRef = useRef<LiquidClip | null>(null);
+  const releaseFixed = useRef<(() => void) | null>(null);
+  const burstRef = useRef<LiquidClip | null>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const setPageReady = useUIStore((s) => s.setPageReady);
   const setCurtainArrival = useUIStore((s) => s.setCurtainArrival);
@@ -88,7 +91,7 @@ export default function PageCurtain() {
     const clip = new LiquidClip(curtain, { shape: curtainShape, amp: 50, surge: 110, seed: 0.7 });
     clipRef.current = clip;
 
-    const go = (href: string, from?: HTMLElement | null) => {
+    const go = (href: string, from?: HTMLElement | null, liquid = false) => {
       if (busy.current) return;
       const url = new URL(href, window.location.href);
       if (url.origin !== window.location.origin) {
@@ -106,12 +109,37 @@ export default function PageCurtain() {
       curtain.style.backgroundColor = bg;
       curtain.style.pointerEvents = "auto";
       lenisRef.current?.stop();
+      // Tells the sidebar not to restart scrolling while the curtain runs
+      document.documentElement.dataset.curtain = "1";
 
       tlRef.current?.kill();
       const tl = gsap.timeline();
       tlRef.current = tl;
       const box = from?.getBoundingClientRect();
-      if (from && box && box.width > 0 && box.bottom > 0 && box.top < window.innerHeight) {
+      const onScreen = !!(from && box && box.width > 0 && box.bottom > 0 && box.top < window.innerHeight);
+      if (from && box && onScreen && liquid) {
+        // Liquid burst: the source melts into a blob of its own colour that
+        // swells from its centre (splashing as it goes) and becomes the page
+        const cx = box.left + box.width / 2;
+        const cy = box.top + box.height / 2;
+        const r0 = Math.hypot(from.offsetWidth, from.offsetHeight) * 0.42;
+        const burst = new LiquidClip(curtain, {
+          shape: (p, w, h) => {
+            const far = Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy));
+            const r = r0 + p * (far + 140 - r0);
+            return { cx, cy, rx: r, ry: r };
+          },
+          amp: 45,
+          surge: 70,
+          seed: 2.3,
+        });
+        burstRef.current = burst;
+        curtain.style.backgroundColor = from.dataset.morphColor || getComputedStyle(from).backgroundColor;
+        // the source fades out as the liquid takes its place
+        tl.to(from, { opacity: 0, duration: 0.25, ease: EASE_COLOR }, 0.05);
+        tl.fromTo(burst, { progress: 0.001 }, { progress: 1, duration: 1.1, ease: EASE }, 0);
+        tl.to(curtain, { backgroundColor: bg, duration: 0.6, ease: EASE_COLOR }, 0.35);
+      } else if (from && box && onScreen) {
         // Shared-element morph: the source's box grows to the full screen,
         // its colour shifting into the destination's background on the way
         const W = window.innerWidth;
@@ -146,6 +174,8 @@ export default function PageCurtain() {
       // Desktop: the current page sinks back as the curtain rises
       const page = document.querySelector<HTMLElement>("[data-page-push]");
       if (page && !mobile() && !useUIStore.getState().isSidebarOpen) {
+        // pinned sections are position: fixed; keep them on screen while the page sinks
+        releaseFixed.current = holdFixed(page);
         gsap.set(page, { transformOrigin: `50% ${window.scrollY + window.innerHeight / 2}px`, overflow: "hidden" });
         tl.to(page, { scaleX: 0.97, duration: 1.0, ease: EASE }, 0);
         tl.to(page, { scaleY: 0.94, y: -120, borderRadius: 14, duration: 0.92, ease: EASE }, 0);
@@ -175,7 +205,7 @@ export default function PageCurtain() {
     };
     const onEvent = (e: Event) => {
       const d = (e as CustomEvent<NavDetail>).detail;
-      go(d.href, d.from);
+      go(d.href, d.from, d.liquid);
     };
 
     document.addEventListener("click", onClick, true);
@@ -200,9 +230,14 @@ export default function PageCurtain() {
         l?.scrollTo(0, { immediate: true, force: true });
         const page = document.querySelector<HTMLElement>("[data-page-push]");
         if (page) gsap.set(page, { clearProps: "transform,transformOrigin,borderRadius,overflow" });
+        releaseFixed.current?.();
+        releaseFixed.current = null;
+        delete document.documentElement.dataset.curtain;
         // Stop the cover's tweens first so none repaints it after this
         tlRef.current?.kill();
         tlRef.current = null;
+        burstRef.current?.kill();
+        burstRef.current = null;
         if (clipRef.current) clipRef.current.progress = 0;
         curtain.style.pointerEvents = "none";
         l?.start();

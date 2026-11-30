@@ -108,7 +108,7 @@ export default function FloatingCard({ className = "", style }: FloatingCardProp
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     // The card itself grows into the About page
-    curtainNavigate("/about", innerRef.current);
+    curtainNavigate("/about", innerRef.current, { liquid: true });
   };
 
   return (
