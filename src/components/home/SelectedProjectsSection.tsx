@@ -11,6 +11,7 @@ import { EASE, EASE_BEZIER } from "@/lib/motion";
 import { LiquidClip, growingCircle } from "@/lib/liquid/LiquidClip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import KineticText from "@/components/dom/KineticText";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -651,10 +652,10 @@ const SelectedProjectsSection = forwardRef<
           </div>
           <h2 data-kinetic className="mt-4 uppercase leading-[0.82]" style={{ fontFamily: "var(--font-six-caps)" }}>
             <span className="block overflow-hidden">
-              <span className="sp-intro-line block text-[clamp(5rem,22vw,20rem)]">Selected</span>
+              <span className="sp-intro-line block text-[clamp(5rem,22vw,20rem)]"><KineticText text="Selected" /></span>
             </span>
             <span className="block overflow-hidden md:-mt-[0.1em] md:pl-[18vw]">
-              <span className="sp-intro-line block text-[clamp(5rem,22vw,20rem)]">Work</span>
+              <span className="sp-intro-line block text-[clamp(5rem,22vw,20rem)]"><KineticText text="Work" /></span>
             </span>
           </h2>
           <div className="overflow-hidden md:self-end md:text-right">

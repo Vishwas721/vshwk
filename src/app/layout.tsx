@@ -11,6 +11,7 @@ import Loader from "@/components/layout/Loader";
 import PageCurtain from "@/components/layout/PageCurtain";
 import KineticDriver from "@/components/dom/KineticDriver";
 import LiquidCursor from "@/components/liquid/LiquidCursor";
+import KineticLetters from "@/components/dom/KineticLetters";
 import { paletteInitScript } from "@/lib/palettes";
 
 const sidebarTitle = localFont({
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PageCurtain />
           <KineticDriver />
           <LiquidCursor />
+          <KineticLetters />
         </SmoothScrollProvider>
         <SidebarNavigation />
         <Sidebar />

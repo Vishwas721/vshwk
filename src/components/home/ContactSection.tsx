@@ -9,6 +9,7 @@ import { InertiaPlugin } from "gsap/InertiaPlugin";
 import Link from "next/link";
 import { PROJECTS, projectHref } from "@/data/projects";
 import LiquidLayer from "@/components/liquid/LiquidLayer";
+import KineticText from "@/components/dom/KineticText";
 
 // Register plugins client-side only
 if (typeof window !== "undefined") {
@@ -130,27 +131,27 @@ export default function ContactSection() {
           >
             {/* 17 chars -> needs large size */}
             <span className="block w-full text-center whitespace-nowrap text-[13.3vw]">
-              I AM A FULL-STACK
+              <KineticText text="I AM A FULL-STACK" />
             </span>
 
             {/* 13 chars -> needs MASSIVE size */}
             <span className="block w-full text-center whitespace-nowrap text-[18.2vw]">
-              & AI ENGINEER
+              <KineticText text="& AI ENGINEER" />
             </span>
 
             {/* 26 chars -> needs small size */}
             <span className="block w-full text-center whitespace-nowrap text-[8.3vw]">
-              FOCUSED ON BUILDING
+              <KineticText text="FOCUSED ON BUILDING" />
             </span>
 
             {/* 28 chars -> needs smallest size */}
             <span className="block w-full text-center whitespace-nowrap text-[7.8vw]">
-              SYSTEMS THAT ARE USEFUL
+              <KineticText text="SYSTEMS THAT ARE USEFUL" />
             </span>
 
             {/* 17 chars -> needs large size */}
             <span className="block w-full text-center whitespace-nowrap text-[13.2vw]">
-              AS MY MAIN FOCUS.
+              <KineticText text="AS MY MAIN FOCUS." />
             </span>
           </div>
         </div>

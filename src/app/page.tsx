@@ -16,6 +16,7 @@ import SelectedProjectsSection from "@/components/home/SelectedProjectsSection";
 import FloatingProjectsSection from "@/components/home/FloatingProjectsSection";
 import ContactSection from "@/components/home/ContactSection";
 import LiquidLayer from "@/components/liquid/LiquidLayer";
+import KineticText from "@/components/dom/KineticText";
 
 // Register ScrollTrigger plugin
 if (typeof window !== "undefined") {
@@ -249,7 +250,7 @@ export default function Home() {
               <div className="relative block mb-6 md:mb-8 ml-0 sm:ml-[clamp(0px,20.31vw,260px)] max-w-[clamp(500px,61.17vw,783px)]">
                 <BounceLine width={840} origin="left" delay={0} strokeColor="#ffffff" />
                 <span className="hero-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-left text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4" data-rot="3" data-start="0">
-                  <span className="hero-line block">Le Folio de VISHWAS</span>
+                  <span className="hero-line block"><KineticText text="Le Folio de VISHWAS" /></span>
                 </span>
               </div>
 
@@ -259,7 +260,7 @@ export default function Home() {
 
                 {/* Left: Date */}
                 <span className="hero-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-right text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4" data-rot="-3" data-start="0.176">
-                  <span className="hero-line block">05/MAR.2006</span>
+                  <span className="hero-line block"><KineticText text="05/MAR.2006" /></span>
                 </span>
 
                 {/* Right: Base Area block */}
@@ -270,7 +271,7 @@ export default function Home() {
                     data-rot="-3"
                     data-start="0.3"
                   >
-                    <span className="hero-line block">( BASED IN INDIA )</span>
+                    <span className="hero-line block"><KineticText text="( BASED IN INDIA )" /></span>
                   </span>
 
                   {/* Positioned SOMETIMES and ALLWAYS matching legacy vw offsets */}
@@ -282,7 +283,7 @@ export default function Home() {
               <div className="relative block mb-6 md:mb-8 ml-[22vw] sm:ml-[clamp(0px,32.34vw,414px)] max-w-[clamp(450px,54.53vw,698px)] whitespace-nowrap">
                 <BounceLine width={700} origin="left" delay={0.4} strokeColor="#ffffff" />
                 <span className="hero-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-left text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4" data-rot="3" data-start="0.4">
-                  <span className="hero-line block">AI & FULL-STACK</span>
+                  <span className="hero-line block"><KineticText text="AI & FULL-STACK" /></span>
                 </span>
               </div>
 
@@ -290,7 +291,7 @@ export default function Home() {
               <div className="relative block ml-[90px] sm:ml-[clamp(0px,16.09vw,206px)] max-w-[clamp(240px,26.25vw,336px)] whitespace-nowrap">
                 <BounceLine width={350} origin="right" delay={0.42} strokeColor="#ffffff" />
                 <span className="hero-mask block overflow-hidden pb-[0.08em] -mb-[0.08em] origin-right text-[clamp(4.5rem,14.06vw,11.25rem)] text-white pt-2 md:pt-4" data-rot="-3" data-start="0.42">
-                  <span className="hero-line block">ENGINEER</span>
+                  <span className="hero-line block"><KineticText text="ENGINEER" /></span>
                 </span>
               </div>
             </h1>

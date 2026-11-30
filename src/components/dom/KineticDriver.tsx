@@ -50,8 +50,8 @@ export default function KineticDriver() {
       for (const el of els) {
         el.style.transform =
           el.dataset.kinetic === "x"
-            ? `skewX(${(-v * 10).toFixed(3)}deg)`
-            : `skewY(${(v * 2.4).toFixed(3)}deg) scaleY(${(1 + a * 0.09).toFixed(4)})`;
+            ? `skewX(${(-v * 16).toFixed(3)}deg)`
+            : `skewY(${(v * 4.5).toFixed(3)}deg) scaleY(${(1 + a * 0.16).toFixed(4)})`;
       }
     };
     gsap.ticker.add(tick);
