@@ -61,8 +61,8 @@ export default function PaletteShuffle({ className = "" }: { className?: string 
         const r = p * (far + 80);
         return { cx, cy, rx: r, ry: r };
       },
-      amp: 22,
-      surge: 36,
+      amp: 60,
+      surge: 90,
       seed: next,
     });
     gsap

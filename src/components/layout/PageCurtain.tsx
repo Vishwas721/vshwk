@@ -85,7 +85,7 @@ export default function PageCurtain() {
     const curtain = curtainRef.current;
     if (!curtain) return;
     const mobile = () => window.matchMedia("(max-width: 767px)").matches;
-    const clip = new LiquidClip(curtain, { shape: curtainShape, amp: 16, surge: 40, seed: 0.7 });
+    const clip = new LiquidClip(curtain, { shape: curtainShape, amp: 50, surge: 110, seed: 0.7 });
     clipRef.current = clip;
 
     const go = (href: string, from?: HTMLElement | null) => {

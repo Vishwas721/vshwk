@@ -11,18 +11,21 @@ import { scrollVelocityNorm } from "@/lib/scrollVelocity";
 
 export type Ellipse = { cx: number; cy: number; rx: number; ry: number };
 
-const wave = (a: number, t: number, s: number) =>
-  Math.sin(3 * a + t * 0.9 + s) * 0.5 +
-  Math.sin(5 * a - t * 1.3 + s * 2) * 0.3 +
-  Math.sin(2 * a + t * 0.6 + s * 3) * 0.2;
+// Uneven waves drifting at different speeds; `splash` adds choppy
+// high ripples while the shape is moving fast
+const wave = (a: number, t: number, s: number, splash: number) =>
+  Math.sin(2 * a + t * 0.7 + s) * 0.42 +
+  Math.sin(3 * a - t * 1.1 + s * 2) * 0.32 +
+  Math.sin(5 * a + t * 1.6 + s * 3) * 0.22 +
+  splash * (Math.sin(9 * a - t * 2.4 + s) * 0.2 + Math.sin(13 * a + t * 3.1 + s * 2) * 0.13);
 
 /** Smooth closed wavy ellipse as an SVG path (quadratic spline through midpoints) */
-export function liquidPath({ cx, cy, rx, ry }: Ellipse, t: number, amp: number, seed = 0, n = 56) {
+export function liquidPath({ cx, cy, rx, ry }: Ellipse, t: number, amp: number, seed = 0, splash = 0, n = 120) {
   const xs = new Array<number>(n);
   const ys = new Array<number>(n);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
-    const w = amp * wave(a, t, seed);
+    const w = amp * wave(a, t, seed, splash);
     xs[i] = cx + (rx + w) * Math.cos(a);
     ys[i] = cy + (ry + w) * Math.sin(a);
   }
@@ -106,9 +109,9 @@ export class LiquidClip {
     const live = this.reduced ? 0 : 1;
     const shape = this.opts.shape(p, w, h);
     // Small shapes wobble less, so a tiny circle never turns into a star
-    const scale = Math.min(1, Math.min(shape.rx, shape.ry) / 160);
+    const scale = Math.min(1, Math.min(shape.rx, shape.ry) / 260);
     const a = (amp * (1 + Math.abs(scrollVelocityNorm()) * 1.5) + surge * Math.min(this.rate, 1.2)) * live * scale;
-    el.style.clipPath = liquidPath(shape, this.time, a, seed);
+    el.style.clipPath = liquidPath(shape, this.time, a, seed, Math.min(this.rate, 1.2) * live);
   }
 
   kill() {

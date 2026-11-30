@@ -484,7 +484,7 @@ const SelectedProjectsSection = forwardRef<
       if (masterWrapper && p1 && p2 && p3 && exitWipe) {
         // Each layer is revealed by a liquid circle growing from the centre
         const [w1, w2, w3, wExit] = [p1, p2, p3, exitWipe].map(
-          (el, i) => new LiquidClip(el, { shape: growingCircle, amp: 20, surge: 26, seed: i * 1.9 })
+          (el, i) => new LiquidClip(el, { shape: growingCircle, amp: 55, surge: 80, seed: i * 1.9 })
         );
         clips.push(w1, w2, w3, wExit);
 
