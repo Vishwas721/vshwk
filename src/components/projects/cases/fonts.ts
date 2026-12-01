@@ -27,6 +27,7 @@ import {
   Tiro_Devanagari_Hindi,
   Crimson_Pro,
   Kalam,
+  Syne,
 } from "next/font/google";
 
 export const newsreader = Newsreader({ display: "swap", preload: false, subsets: ["latin"], style: ["normal", "italic"], variable: "--f-newsreader" });
@@ -52,6 +53,8 @@ export const caveat = Caveat({ display: "swap", preload: false, subsets: ["latin
 export const tiroDeva = Tiro_Devanagari_Hindi({ display: "swap", preload: false, subsets: ["devanagari"], weight: "400", variable: "--f-tiro-deva" });
 export const crimson = Crimson_Pro({ display: "swap", preload: false, subsets: ["latin"], style: ["normal", "italic"], variable: "--f-crimson" });
 export const kalam = Kalam({ display: "swap", preload: false, subsets: ["latin"], weight: ["400", "700"], variable: "--f-kalam" });
+
+export const syne = Syne({ display: "swap", preload: false, subsets: ["latin"], variable: "--f-syne" });
 
 /** Join font variable classes for a design root */
 export const fontVars = (...fonts: { variable: string }[]) => fonts.map((f) => f.variable).join(" ");

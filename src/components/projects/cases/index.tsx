@@ -10,6 +10,7 @@ import { caseProps, type CaseProps } from "./shared";
  */
 const CASES: Record<string, ComponentType<CaseProps>> = {
   summaid: dynamic(() => import("./SummaidCase")),
+  krama: dynamic(() => import("./KramaCase")),
   privex: dynamic(() => import("./PrivexCase")),
   nagarikone: dynamic(() => import("./NagarikoneCase")),
   glacies: dynamic(() => import("./GlaciesCase")),

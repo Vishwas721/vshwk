@@ -30,6 +30,7 @@ export function curtainNavigate(href: string, from?: HTMLElement | null, opts?: 
 // so removing it after the route change is an invisible cut.
 const CASE_BG: Record<string, string> = {
   summaid: "#F7F8FA",
+  krama: "#07060F",
   privex: "#040705",
   nagarikone: "#F3EBDD",
   glacies: "#06090D",
