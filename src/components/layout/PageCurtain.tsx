@@ -123,7 +123,13 @@ export default function PageCurtain() {
       }
       // Same page: just glide to the anchor (or stay)
       if (url.pathname === window.location.pathname) {
-        if (url.hash) lenisRef.current?.scrollTo(url.hash, { duration: 1.4 });
+        // From the menu: scrolling is paused while it's open and restarts
+        // (resetting any scroll in flight) once it has slid shut, so glide after that
+        const wait = useUIStore.getState().isSidebarOpen ? 450 : 0;
+        window.setTimeout(() => {
+          const target = url.hash && document.querySelector(url.hash) ? url.hash : url.hash ? null : 0;
+          if (target !== null) lenisRef.current?.scrollTo(target, { duration: 1.4, force: true });
+        }, wait);
         return;
       }
       busy.current = true;
@@ -149,6 +155,8 @@ export default function PageCurtain() {
       const project = getProject(routeSlug(url.pathname) ?? "");
       const inks = [inkA.current, inkB.current];
       lift.current = !!project;
+      // the title card belongs to case studies only
+      if (titleRef.current) titleRef.current.style.display = "none";
       if (project && inks[0] && inks[1]) {
         // Ink drop: the project's own colours pour out of whatever was
         // clicked (its accent, then its second accent, then the page's
@@ -188,8 +196,6 @@ export default function PageCurtain() {
           gsap.set(title, { display: "flex" });
           tl.fromTo(title.querySelectorAll("[data-t]"), { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.9, stagger: 0.07, ease: EASE }, 0.55);
         }
-      } else if (titleRef.current) {
-        titleRef.current.style.display = "none";
       } else if (from && box && onScreen && liquid) {
         // Liquid burst: the source melts into a blob of its own colour that
         // swells from its centre (splashing as it goes) and becomes the page
