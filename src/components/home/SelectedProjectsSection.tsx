@@ -436,6 +436,11 @@ const SelectedProjectsSection = forwardRef<
   SelectedProjectsSectionProps
 >((props, forwardedRef) => {
   const containerRef = useRef<HTMLElement>(null);
+  const lenis = useLenis();
+  const lenisRef = useRef(lenis);
+  useEffect(() => {
+    lenisRef.current = lenis;
+  }, [lenis]);
 
   // Master pinned wrapper ref
   const masterWrapperRef = useRef<HTMLDivElement>(null);
@@ -470,6 +475,7 @@ const SelectedProjectsSection = forwardRef<
       const p3 = p3Ref.current;
       const exitWipe = exitWipeRef.current;
       const clips: LiquidClip[] = [];
+      const cleanups: (() => void)[] = [];
 
       // ─── Master Continuous Timeline with Unified Bubble Wipes ───
       // Intro title rises in as the pinned section scrolls into view
@@ -510,20 +516,6 @@ const SelectedProjectsSection = forwardRef<
             pinSpacing: true,
             scrub: 0.8,
             invalidateOnRefresh: true,
-            snap: {
-              // Settle on the intro or a whole project; past the last project
-              // the exit wipe scrolls freely (snapping there parked the page on
-              // a blank screen)
-              snapTo: (value: number) => {
-                const d = masterTl.duration();
-                const stops = ["intro", "p1", "p2", "p3"].map((l) => (masterTl.labels[l] ?? 0) / d);
-                if (value > stops[3] + 0.02) return value;
-                return stops.reduce((a, b) => (Math.abs(b - value) < Math.abs(a - value) ? b : a));
-              },
-              duration: { min: 0.6, max: 1.0 },
-              delay: 0.08,
-              ease: EASE,
-            },
           },
         });
         masterTl.addLabel("intro", 0);
@@ -626,8 +618,57 @@ const SelectedProjectsSection = forwardRef<
           "+=0.2"
         );
         masterTl.addLabel("exit");
+
+        // ─── Settling on a project ───
+        // Once the scroll comes to rest (wheel, trackpad momentum and Lenis'
+        // own easing all finished), glide on to the stop in the direction
+        // the visitor was heading. Done through Lenis rather than
+        // ScrollTrigger's snap: that one tweens the window behind Lenis'
+        // back, so a trackpad gesture landing mid-snap made the page lurch.
+        const st = masterTl.scrollTrigger;
+        let dir = 1;
+        let lastY = window.scrollY;
+        let idle = 0;
+        const settle = () => {
+          const l = lenisRef.current;
+          if (!st || !l || l.isStopped || document.documentElement.dataset.curtain) return;
+          const y = window.scrollY;
+          const d = masterTl.duration();
+          const stops = ["intro", "p1", "p2", "p3"].map(
+            (n) => st.start + ((masterTl.labels[n] ?? 0) / d) * (st.end - st.start)
+          );
+          // above the pin, or past the last project (the exit wipe scrolls freely)
+          if (y <= stops[0] + 1 || y >= stops[3] - 1) return;
+          let i = 0;
+          while (i < 2 && y > stops[i + 1]) i++;
+          const a = stops[i];
+          const b = stops[i + 1];
+          const f = (y - a) / (b - a);
+          // a small nudge is enough to move on; a small nudge back returns
+          const target = dir > 0 ? (f > 0.1 ? b : a) : f < 0.9 ? a : b;
+          if (Math.abs(target - y) < 2) return;
+          l.scrollTo(target, {
+            duration: 0.55 + 0.6 * Math.min(1, Math.abs(target - y) / (b - a)),
+            easing: (t: number) => 1 - Math.pow(1 - t, 3),
+          });
+        };
+        const onScroll = () => {
+          const y = window.scrollY;
+          if (Math.abs(y - lastY) > 0.5) dir = y > lastY ? 1 : -1;
+          lastY = y;
+          clearTimeout(idle);
+          idle = window.setTimeout(settle, 160);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        cleanups.push(() => {
+          window.removeEventListener("scroll", onScroll);
+          clearTimeout(idle);
+        });
       }
-      return () => clips.forEach((c) => c.kill());
+      return () => {
+        clips.forEach((c) => c.kill());
+        cleanups.forEach((f) => f());
+      };
     },
     { scope: containerRef }
   );
