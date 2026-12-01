@@ -241,3 +241,33 @@
   0%, 74% { fill: var(--muted); }
   75%, 100% { fill: var(--accent); }
 }
+
+/* ── Krama: steps light up in sequence, each gets a verified check ── */
+.kStep {
+  animation: kStep 5.4s ease-in-out infinite;
+  opacity: 0.18;
+}
+@keyframes kStep {
+  0% { opacity: 0.18; }
+  8%, 82% { opacity: 1; }
+  100% { opacity: 0.18; }
+}
+.kCheck {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: kCheck 5.4s ease-out infinite;
+}
+@keyframes kCheck {
+  0% { stroke-dashoffset: 1; }
+  7%, 82% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 1; }
+}
+.kBand {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: kBand 2.7s ease-in-out infinite alternate;
+}
+@keyframes kBand {
+  from { opacity: 0.35; transform: scaleX(0.55); }
+  to { opacity: 1; transform: scaleX(1); }
+}

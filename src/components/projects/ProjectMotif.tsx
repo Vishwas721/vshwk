@@ -475,8 +475,44 @@ function Honesta() {
   );
 }
 
+function Krama() {
+  // One stage colour per pipeline step: ask, plan, approve, run, verify
+  const STAGES = ["#FF4FD8", "#FFB020", "#8B5CF6", "#22D3EE", "#A3E635"];
+  const rows = [112, 146, 180, 214, 248];
+  const cursor = rows.map((y) => `${96} ${y + 4}`).join(" L ");
+  return (
+    <g>
+      {/* the real app, as a wireframe browser */}
+      <rect x="48" y="58" width="304" height="232" rx="12" fill="var(--surface)" stroke="var(--muted)" strokeOpacity="0.35" />
+      <circle cx="66" cy="76" r="4" fill="#FF4D6D" opacity="0.85" />
+      <circle cx="80" cy="76" r="4" fill="#FFB020" opacity="0.85" />
+      <circle cx="94" cy="76" r="4" fill="#A3E635" opacity="0.85" />
+      <rect x="112" y="70" width="190" height="12" rx="6" fill="var(--muted)" opacity="0.18" />
+      <line x1="48" y1="92" x2="352" y2="92" stroke="var(--muted)" strokeOpacity="0.25" />
+      {rows.map((y, i) => (
+        <g key={i}>
+          <circle cx="80" cy={y} r="11" fill={STAGES[i]} className={s.kStep} style={{ animationDelay: `${i * 0.9}s` }} />
+          <text x="80" y={y + 4} textAnchor="middle" fontSize="11" fontWeight="800" fontFamily="ui-monospace, monospace" fill="#07060F">{i + 1}</text>
+          <rect x="102" y={y - 4} width={150 - ((i * 37) % 60)} height="8" rx="4" fill="var(--ink)" opacity="0.28" />
+          <path d={`M${300} ${y} l6 6 l12 -13`} fill="none" stroke="#A3E635" strokeWidth="3" strokeLinecap="round" pathLength={1} className={s.kCheck} style={{ animationDelay: `${i * 0.9 + 0.35}s` }} />
+        </g>
+      ))}
+      {/* the agent's cursor walks the steps */}
+      <path d="M0 0 l0 17 l4.5 -4.5 l3.2 7 l3 -1.4 l-3.2 -6.8 l6.3 0 z" fill="var(--ink)" stroke="#07060F" strokeWidth="1">
+        <animateMotion dur="5.4s" repeatCount="indefinite" path={`M ${cursor}`} keyPoints="0;0;0.25;0.25;0.5;0.5;0.75;0.75;1;1" keyTimes="0;0.13;0.17;0.3;0.34;0.47;0.51;0.64;0.68;1" calcMode="linear" />
+      </path>
+      {/* Ask → Plan → Approve → Run → Verify → Learn */}
+      {["#FF4FD8", "#FFB020", "#8B5CF6", "#22D3EE", "#A3E635", "#FF7A1A"].map((c, i) => (
+        <rect key={c} x={48 + i * 51.5} y="312" width="46" height="10" rx="5" fill={c} className={s.kBand} style={{ animationDelay: `${i * 0.25}s` }} />
+      ))}
+      <text x="48" y="344" fontSize="10" fontWeight="800" letterSpacing="2" fontFamily="ui-monospace, monospace" fill="var(--muted)">ASK · PLAN · APPROVE · RUN · VERIFY · LEARN</text>
+    </g>
+  );
+}
+
 const MOTIFS: Record<MotifKind, () => React.JSX.Element> = {
   summaid: SummAID,
+  krama: Krama,
   privex: Privex,
   nagarikone: NagarikOne,
   glacies: Glacies,

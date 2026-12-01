@@ -9,6 +9,7 @@
 
 export type MotifKind =
   | "summaid"
+  | "krama"
   | "privex"
   | "nagarikone"
   | "glacies"
@@ -113,52 +114,58 @@ export const PROJECTS: Project[] = [
     motif: "summaid",
   },
   {
-    slug: "privex",
-    name: "Privex",
+    slug: "krama",
+    name: "Krama",
     index: "02",
-    category: "AGENTIC AI GUARDIAN",
-    cardTitle: "PRIVEX",
-    tagline: "A desktop AI guardian. The LLM suggests — code decides.",
+    category: "VERIFIED UI TUTORIAL ENGINE",
+    cardTitle: "KRAMA",
+    tagline: "Ask how to do something in an app. An agent does it in a real browser, proves every step, and turns it into a tutorial.",
     summary:
-      "A Windows 'AI guardian' that watches the screen, blacks out secrets like passwords and API keys while you're in a meeting, builds a searchable memory of what you've been doing and checks text for phishing — all routed through an agent graph where a deterministic risk engine, not the model, decides what needs approval.",
+      "Krama turns a question like “how do I create a repository?” into a tutorial built from the real application, never a generated video of a made-up one. It drafts an outline, waits for a human to approve it, then drives an isolated headless Chromium one action at a time: it looks at the page before each step and verifies what actually changed after it. Only steps that provably happened become the Verified Workflow, which compiles into an interactive tutorial, a narrated MP4 or a “do it for me” replay.",
     problem:
-      "Agentic AI with access to personal data is risky when the model controls execution — and secrets leak through screen-sharing every day.",
+      "Screen-recorded tutorials are slow to make and go stale; AI video hallucinates interfaces, which is useless when someone has to click the exact button.",
     steps: [
-      { title: "Capture", body: "A Node agent screenshots every second, downsizes to 1280px and posts it with active-window metadata to the core." },
-      { title: "Detect", body: "YOLOv8 finds windows; each tracked window is cached as SAFE, SECRET or PENDING, and OCR runs only on new crops." },
-      { title: "Redact", body: "Trigger words mark a window SECRET; if a call is active, a click-through overlay draws black bars over it." },
-      { title: "Remember", body: "OCR text becomes one-line memories in pgvector, entities go to Neo4j, and a nightly cycle consolidates and purges." },
-      { title: "Decide", body: "A LangGraph router picks the memory, firewall, phishing or chat agent; a hard-coded risk node sets approval, and every event lands in a hash-chained audit log." },
+      { title: "Ask", body: "A plain-language question about a web app — “how do I create a repository?” — becomes a task with a target site." },
+      { title: "Plan", body: "An LLM drafts a short outline of the task. Nothing runs yet." },
+      { title: "Approve", body: "A human approves the outline first. Runs move through a strict state machine — queued, running, paused, verified, failed, cancelled — enforced in Python and in SQL." },
+      { title: "Run", body: "Playwright drives headless Chromium: observe the page, decide one action, act. Targets resolve role/name → text → ARIA, with vision only as a last resort." },
+      { title: "Verify", body: "A layered verifier checks the cheapest reliable signal first — URL and DOM, then ARIA, then network — and a step counts only at ≥ 0.8 confidence with real evidence of change." },
+      { title: "Learn", body: "The Verified Workflow compiles into an interactive tutorial with highlights and narration, a Remotion MP4, or a replay that needs no LLM at all." },
     ],
     features: [
-      { title: "Live redaction overlay", body: "Black bars snap over secrets on screen whenever a meeting is detected." },
-      { title: "Screen memory Q&A", body: "Ask what you were doing — answered from vector and graph context." },
-      { title: "Phishing analysis", body: "LLM verdict with a heuristic fallback for urgency, authority and URL cues." },
-      { title: "Human approval gate", body: "Risky actions stop at a deterministic gate, never at the model's discretion." },
-      { title: "Tamper-evident ledger", body: "Audit rows carry a SHA-256 hash, shown in a ledger UI." },
+      { title: "Plan, approve, execute", body: "No action touches a site before a human signs off the outline." },
+      { title: "Human takeover", body: "A paused run hands the live page to its owner for a login wall or CAPTCHA they solve themselves — never automated solving." },
+      { title: "Self-healing locators", body: "When a stored target misses, elements are scored against its fingerprint; only a clear winner heals live." },
+      { title: "UI drift checks", body: "Stored workflows re-run on a schedule; an outage or bot wall is “blocked”, never “outdated”." },
+      { title: "Do it for me", body: "A verified workflow replays the task on the user's behalf, deterministically." },
+      { title: "Narrated exports", body: "Piper voices each step on the CPU and Remotion renders the tutorial to video." },
     ],
     stack: [
-      { group: "Frontend", items: ["React 19", "Vite", "Tailwind 4"] },
-      { group: "Backend", items: ["FastAPI", "Node · Express", "WebSockets", "pywin32"] },
-      { group: "Data", items: ["PostgreSQL", "pgvector", "Neo4j"] },
-      { group: "AI", items: ["LangGraph", "YOLOv8", "EasyOCR", "Ollama · Qwen 2.5", "Gemini"] },
+      { group: "Backend", items: ["Python 3.12", "FastAPI", "Pydantic v2", "SQLAlchemy 2", "Alembic"] },
+      { group: "Browser", items: ["Playwright", "Headless Chromium", "rrweb"] },
+      { group: "AI", items: ["Gemini 2.5 Flash", "Groq", "Ollama (dev)"] },
+      { group: "Data", items: ["PostgreSQL 16", "Redis · arq", "Docker", "Gitea"] },
+      { group: "Frontend", items: ["Next.js", "TypeScript", "Tailwind"] },
+      { group: "Media", items: ["Piper TTS", "Remotion", "FFmpeg"] },
     ],
     highlights: [
-      { title: "LLM routes, code decides", body: "The risk engine is a hard-coded table — the file literally says “NEVER USE AN LLM HERE”.", file: "privex-core/core/graph.py" },
-      { title: "Track-ID cached OCR", body: "YOLO runs every frame, but OCR only re-runs for new or changed windows, throttled per window.", file: "privex-core/services/frame_worker.py" },
-      { title: "Click-through overlay", body: "An always-on-top transparent window using Win32 styles, gated by meeting detection from window titles and the mic/camera registry.", file: "privex-core/os_integration/overlay.py" },
+      { title: "Verified means proven", body: "Every expected condition must pass, at least one signal must show the action changed something, and confidence must reach 0.8 — otherwise the step is “skipped” for a human. Vision (0.7) can add evidence but never verifies a step alone.", file: "backend/app/verifier/layered.py" },
+      { title: "Heal only with a margin", body: "Candidates score 0.30 name + 0.20 container + 0.20 form + 0.20 stable attribute + 0.10 position; a heal needs ≥ 0.75 and a 0.15 lead over the runner-up, so Gitea's three “Update Settings” buttons never get confused.", file: "backend/app/agent/healer.py" },
+      { title: "Page text is data, never instructions", body: "Everything read from a page goes to the LLM inside an untrusted block with tag-like text escaped, so a web page can't hijack the agent.", file: "backend/app/llm/untrusted.py" },
+      { title: "One state machine, enforced twice", body: "Run states are a transition table in Python, and every transition is a conditional UPDATE in SQL using the same table — the two can't drift apart.", file: "backend/app/runs/states.py" },
     ],
     numbers: [
-      { value: "1s", label: "screen capture interval" },
-      { value: "4", label: "agents in the graph", note: "memory · firewall · phishing · chat" },
-      { value: "24h", label: "memory retention window" },
+      { value: "9/10", label: "reliability gate", note: "gate ≥ 8/10 · gemini-2.5-flash" },
+      { value: "18.4s", label: "average verified run", note: "5 steps · 1 LLM call" },
+      { value: "282", label: "merged pull requests", note: "215 of them mine" },
+      { value: "14", label: "architecture decisions", note: "written as ADRs" },
     ],
-    status: "Working prototype — core pipeline stable, PRD modules still growing.",
-    timeline: "Mar 2026 — May 2026",
-    team: "Solo",
-    repo: "https://github.com/Vishwas721/Privex",
-    theme: { bg: "#0B0F0D", surface: "#141B17", ink: "#E4F0E8", muted: "#8DA597", accent: "#3BE07A", accent2: "#F5F5F0", dark: true },
-    motif: "privex",
+    status: "In active development — Phase 7 (Krama on any website) in progress.",
+    timeline: "Oct 2026 — present",
+    team: "Duo — with Nachiketha K G (I own the backend)",
+    repo: "https://github.com/NachikethaKG/Krama",
+    theme: { bg: "#07060F", surface: "#121026", ink: "#F4F1FF", muted: "#8C84B8", accent: "#FF4FD8", accent2: "#A3E635", dark: true },
+    motif: "krama",
   },
   {
     slug: "nagarikone",
@@ -210,9 +217,57 @@ export const PROJECTS: Project[] = [
     motif: "nagarikone",
   },
   {
+    slug: "privex",
+    name: "Privex",
+    index: "04",
+    category: "AGENTIC AI GUARDIAN",
+    cardTitle: "PRIVEX",
+    tagline: "A desktop AI guardian. The LLM suggests — code decides.",
+    summary:
+      "A Windows 'AI guardian' that watches the screen, blacks out secrets like passwords and API keys while you're in a meeting, builds a searchable memory of what you've been doing and checks text for phishing — all routed through an agent graph where a deterministic risk engine, not the model, decides what needs approval.",
+    problem:
+      "Agentic AI with access to personal data is risky when the model controls execution — and secrets leak through screen-sharing every day.",
+    steps: [
+      { title: "Capture", body: "A Node agent screenshots every second, downsizes to 1280px and posts it with active-window metadata to the core." },
+      { title: "Detect", body: "YOLOv8 finds windows; each tracked window is cached as SAFE, SECRET or PENDING, and OCR runs only on new crops." },
+      { title: "Redact", body: "Trigger words mark a window SECRET; if a call is active, a click-through overlay draws black bars over it." },
+      { title: "Remember", body: "OCR text becomes one-line memories in pgvector, entities go to Neo4j, and a nightly cycle consolidates and purges." },
+      { title: "Decide", body: "A LangGraph router picks the memory, firewall, phishing or chat agent; a hard-coded risk node sets approval, and every event lands in a hash-chained audit log." },
+    ],
+    features: [
+      { title: "Live redaction overlay", body: "Black bars snap over secrets on screen whenever a meeting is detected." },
+      { title: "Screen memory Q&A", body: "Ask what you were doing — answered from vector and graph context." },
+      { title: "Phishing analysis", body: "LLM verdict with a heuristic fallback for urgency, authority and URL cues." },
+      { title: "Human approval gate", body: "Risky actions stop at a deterministic gate, never at the model's discretion." },
+      { title: "Tamper-evident ledger", body: "Audit rows carry a SHA-256 hash, shown in a ledger UI." },
+    ],
+    stack: [
+      { group: "Frontend", items: ["React 19", "Vite", "Tailwind 4"] },
+      { group: "Backend", items: ["FastAPI", "Node · Express", "WebSockets", "pywin32"] },
+      { group: "Data", items: ["PostgreSQL", "pgvector", "Neo4j"] },
+      { group: "AI", items: ["LangGraph", "YOLOv8", "EasyOCR", "Ollama · Qwen 2.5", "Gemini"] },
+    ],
+    highlights: [
+      { title: "LLM routes, code decides", body: "The risk engine is a hard-coded table — the file literally says “NEVER USE AN LLM HERE”.", file: "privex-core/core/graph.py" },
+      { title: "Track-ID cached OCR", body: "YOLO runs every frame, but OCR only re-runs for new or changed windows, throttled per window.", file: "privex-core/services/frame_worker.py" },
+      { title: "Click-through overlay", body: "An always-on-top transparent window using Win32 styles, gated by meeting detection from window titles and the mic/camera registry.", file: "privex-core/os_integration/overlay.py" },
+    ],
+    numbers: [
+      { value: "1s", label: "screen capture interval" },
+      { value: "4", label: "agents in the graph", note: "memory · firewall · phishing · chat" },
+      { value: "24h", label: "memory retention window" },
+    ],
+    status: "Working prototype — core pipeline stable, PRD modules still growing.",
+    timeline: "Mar 2026 — May 2026",
+    team: "Solo",
+    repo: "https://github.com/Vishwas721/Privex",
+    theme: { bg: "#0B0F0D", surface: "#141B17", ink: "#E4F0E8", muted: "#8DA597", accent: "#3BE07A", accent2: "#F5F5F0", dark: true },
+    motif: "privex",
+  },
+  {
     slug: "glacies",
     name: "Glacies",
-    index: "04",
+    index: "05",
     category: "TRANSIT DIGITAL TWIN",
     cardTitle: "GLACIES",
     tagline: "A digital twin of Bengaluru's transit, built to ask “what if”.",
@@ -265,7 +320,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "panenka",
     name: "Panenka",
-    index: "05",
+    index: "06",
     category: "FOOTBALL ANALYTICS",
     cardTitle: "PANENKA",
     tagline: "Football statistics, elevated.",
@@ -314,7 +369,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "preuve",
     name: "Preuve",
-    index: "06",
+    index: "07",
     category: "EVIDENCE-DRIVEN VALIDATION",
     cardTitle: "PREUVE",
     tagline: "Validate startup ideas with evidence, not opinions.",
@@ -362,7 +417,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "sisu",
     name: "Sisu",
-    index: "07",
+    index: "08",
     category: "LEAD-GENERATION PIPELINE",
     cardTitle: "SISU",
     tagline: "Finds local businesses with broken websites and drafts the pitch.",
@@ -410,7 +465,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "prism",
     name: "Prism",
-    index: "08",
+    index: "09",
     category: "AI PRIOR AUTHORIZATION",
     cardTitle: "PRISM",
     tagline: "AI prior-authorization review, with the evidence attached.",
@@ -456,7 +511,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "freelancehub",
     name: "FreelanceHub",
-    index: "09",
+    index: "10",
     category: "FULL-STACK BIDDING PLATFORM",
     cardTitle: "FLHUB",
     tagline: "Post projects, bid, deliver — one marketplace.",
@@ -496,7 +551,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "artisanai",
     name: "ArtisanAI",
-    index: "10",
+    index: "11",
     category: "AI STORYTELLING CO-PILOT",
     cardTitle: "ARTAI",
     tagline: "An AI co-pilot that tells an artisan's story.",
@@ -541,7 +596,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "honesta",
     name: "Honesta",
-    index: "11",
+    index: "12",
     category: "RISK-BASED PROCTORING",
     cardTitle: "HNSTA",
     tagline: "Live, risk-scored proctoring for browser exams.",
@@ -583,7 +638,7 @@ export const PROJECTS: Project[] = [
 ];
 
 /** The three projects featured in the home page's pinned section */
-export const FEATURED_SLUGS = ["summaid", "privex", "nagarikone"] as const;
+export const FEATURED_SLUGS = ["summaid", "krama", "nagarikone"] as const;
 
 export const getProject = (slug: string) => PROJECTS.find((p) => p.slug === slug);
 
