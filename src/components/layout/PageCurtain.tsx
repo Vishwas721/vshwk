@@ -9,6 +9,7 @@ import { EASE, EASE_COLOR } from "@/lib/motion";
 import { useUIStore } from "@/store/useUIStore";
 import { LiquidClip } from "@/lib/liquid/LiquidClip";
 import { holdFixed } from "@/lib/holdFixed";
+import { getProject } from "@/data/projects";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -42,10 +43,20 @@ const CASE_BG: Record<string, string> = {
   artisanai: "#F4E7D4",
   honesta: "#E9E6DE",
 };
+const routeSlug = (path: string) => path.match(/^\/projects\/([^/?#]+)/)?.[1];
 const routeBg = (path: string) => {
-  const m = path.match(/^\/projects\/([^/?#]+)/);
-  return (m && CASE_BG[m[1]]) || "#f0efeb";
+  const slug = routeSlug(path);
+  return (slug && CASE_BG[slug]) || "#f0efeb";
 };
+
+// Arrival for case studies: the cover lifts off the new page, its liquid
+// lower edge sweeping up from below the screen to above it
+const liftShape = (p: number, w: number, h: number) => ({
+  cx: w / 2,
+  cy: h * (-1 + 1.5 * p),
+  rx: w * (w < 768 ? 1.3 : 0.7),
+  ry: h,
+});
 
 // The curtain is a wide ellipse rising from below the screen to its centre
 // (70% of the width wide on desktop, 130% on phones); its edge is liquid.
@@ -78,6 +89,12 @@ export default function PageCurtain() {
   const releaseFixed = useRef<(() => void) | null>(null);
   const burstRef = useRef<LiquidClip | null>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+  const inkA = useRef<HTMLDivElement>(null);
+  const inkB = useRef<HTMLDivElement>(null);
+  const inkClips = useRef<LiquidClip[]>([]);
+  const liftRef = useRef<LiquidClip | null>(null);
+  const lift = useRef(false);
   const setPageReady = useUIStore((s) => s.setPageReady);
   const setCurtainArrival = useUIStore((s) => s.setCurtainArrival);
   const lenisRef = useRef(lenis);
@@ -91,6 +108,11 @@ export default function PageCurtain() {
     const mobile = () => window.matchMedia("(max-width: 767px)").matches;
     const clip = new LiquidClip(curtain, { shape: curtainShape, amp: 50, surge: 110, seed: 0.7 });
     clipRef.current = clip;
+    // Where the last press happened: case studies pour out from there
+    let press: [number, number] | null = null;
+    const onPress = (e: PointerEvent) => {
+      press = [e.clientX, e.clientY];
+    };
 
     const go = (href: string, from?: HTMLElement | null, liquid = false) => {
       if (busy.current) return;
@@ -106,6 +128,8 @@ export default function PageCurtain() {
       }
       busy.current = true;
       pending.current = { path: url.pathname, hash: url.hash };
+      // start loading the next page now, while the transition plays
+      router.prefetch(url.pathname + url.search);
       const bg = routeBg(url.pathname);
       curtain.style.backgroundColor = bg;
       curtain.style.pointerEvents = "auto";
@@ -114,11 +138,59 @@ export default function PageCurtain() {
       document.documentElement.dataset.curtain = "1";
 
       tlRef.current?.kill();
+      liftRef.current?.kill();
+      liftRef.current = null;
+      inkClips.current.forEach((c) => c.kill());
+      inkClips.current = [];
       const tl = gsap.timeline();
       tlRef.current = tl;
       const box = from?.getBoundingClientRect();
       const onScreen = !!(from && box && box.width > 0 && box.bottom > 0 && box.top < window.innerHeight);
-      if (from && box && onScreen && liquid) {
+      const project = getProject(routeSlug(url.pathname) ?? "");
+      const inks = [inkA.current, inkB.current];
+      lift.current = !!project;
+      if (project && inks[0] && inks[1]) {
+        // Ink drop: the project's own colours pour out of whatever was
+        // clicked (its accent, then its second accent, then the page's
+        // background), three liquid layers chasing each other outwards
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const [cx, cy] =
+          from && box && onScreen ? [box.left + box.width / 2, box.top + box.height / 2] : (press ?? [W / 2, H / 2]);
+        const far = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy));
+        const r0 = from && box && onScreen ? Math.min(Math.hypot(from.offsetWidth, from.offsetHeight) * 0.35, 120) : 24;
+        const pour = (p: number) => {
+          const r = r0 + p * (far + 160 - r0);
+          return { cx, cy, rx: r, ry: r };
+        };
+        const layers: [HTMLElement, string][] = [
+          [inks[0], project.theme.accent],
+          [inks[1], project.theme.accent2],
+          [curtain, bg],
+        ];
+        layers.forEach(([el, color], i) => {
+          el.style.backgroundColor = color;
+          const c = new LiquidClip(el, { shape: pour, amp: 40, surge: 90, seed: 1.3 + i * 2.1 });
+          if (el === curtain) burstRef.current = c;
+          else inkClips.current.push(c);
+          tl.fromTo(c, { progress: 0.001 }, { progress: 1, duration: 0.95, ease: EASE }, i * 0.11);
+        });
+        if (from && onScreen) tl.to(from, { opacity: 0, scale: 0.9, duration: 0.3, ease: EASE_COLOR }, 0.05);
+        // The cover carries the project's title card, so a slow load reads as
+        // an intro rather than a blank screen; it lifts away with the cover
+        const title = titleRef.current;
+        if (title) {
+          title.style.color = project.theme.ink;
+          title.querySelector("[data-t=i]")!.textContent = `${project.index} — ${project.category}`;
+          title.querySelector("[data-t=n]")!.textContent = project.name;
+          (title.querySelector("[data-t=b]") as HTMLElement).style.background =
+            `linear-gradient(90deg, ${project.theme.accent}, ${project.theme.accent2})`;
+          gsap.set(title, { display: "flex" });
+          tl.fromTo(title.querySelectorAll("[data-t]"), { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.9, stagger: 0.07, ease: EASE }, 0.55);
+        }
+      } else if (titleRef.current) {
+        titleRef.current.style.display = "none";
+      } else if (from && box && onScreen && liquid) {
         // Liquid burst: the source melts into a blob of its own colour that
         // swells from its centre (splashing as it goes) and becomes the page
         const cx = box.left + box.width / 2;
@@ -189,7 +261,7 @@ export default function PageCurtain() {
           router.push(url.pathname + url.search + url.hash, { scroll: false });
         },
         undefined,
-        0.8
+        lift.current ? 1.0 : 0.8
       );
     };
 
@@ -209,10 +281,12 @@ export default function PageCurtain() {
       go(d.href, d.from, d.liquid);
     };
 
+    window.addEventListener("pointerdown", onPress, { capture: true, passive: true });
     document.addEventListener("click", onClick, true);
     window.addEventListener(CURTAIN_EVENT, onEvent);
     return () => {
       clip.kill();
+      window.removeEventListener("pointerdown", onPress, { capture: true });
       document.removeEventListener("click", onClick, true);
       window.removeEventListener(CURTAIN_EVENT, onEvent);
     };
@@ -239,7 +313,28 @@ export default function PageCurtain() {
         tlRef.current = null;
         burstRef.current?.kill();
         burstRef.current = null;
-        if (clipRef.current) clipRef.current.progress = 0;
+        // the ink layers sit under the cover: drop them while it still hides them
+        inkClips.current.forEach((c) => {
+          c.kill();
+          c.progress = 0;
+        });
+        inkClips.current = [];
+        if (lift.current) {
+          // Case study: the cover lifts away instead of vanishing
+          const l = new LiquidClip(curtain, { shape: liftShape, amp: 45, surge: 100, seed: 3.1 });
+          l.progress = 1;
+          liftRef.current = l;
+          tlRef.current = gsap.timeline().to(l, {
+            progress: 0,
+            duration: 1.0,
+            ease: EASE,
+            onComplete: () => {
+              l.kill();
+              if (liftRef.current === l) liftRef.current = null;
+            },
+          });
+          lift.current = false;
+        } else if (clipRef.current) clipRef.current.progress = 0;
         curtain.style.pointerEvents = "none";
         l?.start();
         ScrollTrigger.refresh();
@@ -256,11 +351,26 @@ export default function PageCurtain() {
   }, [pathname, setPageReady]);
 
   return (
-    <div
-      ref={curtainRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[9990]"
-      style={{ clipPath: "circle(0px at 50% 50%)" }}
-    />
+    <>
+      {/* the ink layers poured before the cover (case studies only) */}
+      <div ref={inkA} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9988]" style={{ clipPath: "circle(0px at 50% 50%)" }} />
+      <div ref={inkB} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9989]" style={{ clipPath: "circle(0px at 50% 50%)" }} />
+      <div
+        ref={curtainRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[9990]"
+        style={{ clipPath: "circle(0px at 50% 50%)" }}
+      >
+        <div ref={titleRef} className="absolute inset-0 hidden flex-col items-center justify-center px-6 text-center uppercase">
+          <span className="block overflow-hidden">
+            <span data-t="i" className="block font-mono text-[11px] tracking-[0.3em] opacity-70" />
+          </span>
+          <span className="block overflow-hidden">
+            <span data-t="n" className="block leading-[0.85] text-[clamp(5rem,20vw,17rem)]" style={{ fontFamily: "var(--font-six-caps)" }} />
+          </span>
+          <span data-t="b" className="mt-4 block h-[3px] w-[min(240px,40vw)] rounded-full" />
+        </div>
+      </div>
+    </>
   );
 }
