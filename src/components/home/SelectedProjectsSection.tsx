@@ -41,14 +41,14 @@ export const SELECTED_PROJECTS: SelectedProjectItem[] = [
     zIndexClass: "z-10",
   },
   {
-    id: "privex",
+    id: "krama",
     index: "02 / 03",
-    title: "PRIVEX",
-    tagline: "VISUAL FIREWALL & MEMORY AGENT",
+    title: "KRAMA",
+    tagline: "VERIFIED UI TUTORIAL ENGINE",
     description:
-      "Privacy-focused local infrastructure with real-time edge detection and hybrid vector-graph pipelines.",
-    stack: ["YOLOV8", "EASYOCR", "LANGGRAPH", "FASTAPI", "NEO4J"],
-    bg: "#E4F0E8", // Matcha Green
+      "An agent that does a task in a real browser, proves every step and turns it into a tutorial.",
+    stack: ["PLAYWRIGHT", "FASTAPI", "GEMINI", "POSTGRES", "REMOTION"],
+    bg: "#ECE6FF", // Lavender
     zIndexClass: "z-20",
   },
   {
@@ -211,14 +211,14 @@ export const PROJECT_HUD_DATA: Record<string, ProjectHUDData> = {
     bgClass: "bg-[#2563EB]", // Vibrant Royal Blue
     bgHex: "#2563EB",
   },
-  privex: {
-    subtitle: "Edge AI Security & Privacy",
+  krama: {
+    subtitle: "Verified UI Tutorial Engine",
     details:
-      "Developed a privacy-focused local visual firewall and memory agent using real-time edge YOLOv8 detection and hybrid vector-graph pipelines. Operates entirely locally using LangGraph and Neo4j to ensure zero data leakage to external servers. Features real-time EasyOCR to redact sensitive on-screen information instantly, acting as a secure, memory-augmented local agent.",
-    timeline: "Mar 2026 - Jun 2026",
-    accentColor: "#A7F3D0", // Light Emerald Accent for contrast on Forest Green
-    bgClass: "bg-[#059669]", // Deep Forest / Emerald Green
-    bgHex: "#059669",
+      "Built with Nachiketha K G; I own the backend. A question like “how do I create a repository?” becomes an approved outline, then a Playwright agent works the real site one action at a time while a layered verifier proves each step (URL/DOM → ARIA → network, vision only as evidence). Only proven steps become the Verified Workflow, which compiles into an interactive tutorial, a narrated MP4 or a no-LLM replay. 9/10 on the Phase 0 reliability gate; 282 merged PRs, 215 of them mine.",
+    timeline: "Oct 2026 - present",
+    accentColor: "#F0ABFC", // Pink accent for contrast on violet
+    bgClass: "bg-[#6D28D9]", // Deep violet
+    bgHex: "#6D28D9",
   },
   nagarikone: {
     subtitle: "Civic Governance Platform",
@@ -426,8 +426,8 @@ export interface SelectedProjectsSectionProps
  * 1. Pinned Base Layer: the about-intro background (palette primary).
  * 2. Unified Expanding Circular Bubble Wipes (clipPath circle(150% at 50% 50%)):
  *    - Blue About -> SummAID (Ice Blue #E3EAF4)
- *    - SummAID -> Privex (Matcha Green #E4F0E8)
- *    - Privex -> NagarikOne (Peach Orange #F9EAE1)
+ *    - SummAID -> Krama (Lavender #ECE6FF)
+ *    - Krama -> NagarikOne (Peach Orange #F9EAE1)
  * 3. Consistent Text Overlap (-=0.35) with masked typography slide-up reveals.
  * 4. Final Exit Wipe into Marquee Section (#F0EFEB Beige) untouched.
  */
@@ -565,7 +565,7 @@ const SelectedProjectsSection = forwardRef<
         }
         masterTl.addLabel("p1");
 
-        // ─── 2. SummAID -> Project 2 (Privex) Breathing Bubble Wipe (Exact Match) ───
+        // ─── 2. SummAID -> Project 2 (Krama) Breathing Bubble Wipe (Exact Match) ───
         masterTl.to(
           w2,
           {
@@ -590,7 +590,7 @@ const SelectedProjectsSection = forwardRef<
         }
         masterTl.addLabel("p2");
 
-        // ─── 3. Privex -> Project 3 (NagarikOne) Breathing Bubble Wipe (Exact Match) ───
+        // ─── 3. Krama -> Project 3 (NagarikOne) Breathing Bubble Wipe (Exact Match) ───
         masterTl.to(
           w3,
           {
@@ -742,7 +742,7 @@ const SelectedProjectsSection = forwardRef<
           </div>
         </div>
 
-        {/* ─── Project 2: Privex (Matcha Green #E4F0E8, z-20) ─── */}
+        {/* ─── Project 2: Krama (Lavender #ECE6FF, z-20) ─── */}
         <div
           ref={p2Ref}
           className="absolute inset-0 w-full h-full flex flex-col justify-between p-6 sm:p-10 md:p-16 z-20 will-change-transform will-change-[clip-path]"
