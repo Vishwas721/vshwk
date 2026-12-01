@@ -16,14 +16,15 @@ if (typeof window !== "undefined") {
 
 /** Scattered drag-canvas formation (desktop) — one slot per card */
 const CARD_SLOTS = [
-  { top: "3%", left: "10%", rotate: -4 },
-  { top: "13%", left: "56%", rotate: 3 },
-  { top: "23%", left: "12%", rotate: -3 },
-  { top: "33%", left: "54%", rotate: 4 },
-  { top: "43%", left: "16%", rotate: -2 },
-  { top: "53%", left: "58%", rotate: 3 },
-  { top: "63%", left: "9%", rotate: -4 },
-  { top: "73%", left: "52%", rotate: 2 },
+  { top: "2%", left: "10%", rotate: -4 },
+  { top: "11%", left: "56%", rotate: 3 },
+  { top: "20%", left: "12%", rotate: -3 },
+  { top: "29%", left: "54%", rotate: 4 },
+  { top: "38%", left: "16%", rotate: -2 },
+  { top: "47%", left: "58%", rotate: 3 },
+  { top: "56%", left: "9%", rotate: -4 },
+  { top: "65%", left: "52%", rotate: 2 },
+  { top: "74%", left: "20%", rotate: -3 },
 ];
 
 /** Every project not featured in the pinned "selected projects" section */
@@ -44,7 +45,7 @@ const MARQUEE_TEXT = "MAINLY A SELECTION OF PROJECTS THAT I HAVE FOCUSED ON. —
  *    - Thin dark divider lines above, between, and below marquee text rows.
  * 2. Top metadata header safely padded away from fixed custom scrollbar.
  * 3. Free Drag Playground of every non-featured project (data from @/data/projects):
- *    - 320vh canvas (280vh on phones) so the last card never touches the footer.
+ *    - 350vh canvas (300vh on phones) so the last card never touches the footer.
  *    - Unconstrained free drag with dragMomentum={false} on mouse devices; a click
  *      that wasn't a drag opens the project's case study.
  *    - whileHover sets rotate: 0 and scale: 1.05 to straighten cards out when grabbed.
@@ -194,7 +195,7 @@ export default function FloatingProjectsSection() {
       </div>
 
       {/* ─── Free Drag Canvas (No teleports, endless room) ─── */}
-      <div className="relative z-10 w-full min-h-[320vh] h-[320vh] max-[767px]:min-h-[280vh] max-[767px]:h-[280vh] overflow-hidden mt-8 md:mt-12">
+      <div className="relative z-10 w-full min-h-[350vh] h-[350vh] max-[767px]:min-h-[300vh] max-[767px]:h-[300vh] overflow-hidden mt-8 md:mt-12">
         {PROJECT_CARDS.map((card, idx) => (
           <motion.div
             key={card.project.slug}
@@ -230,7 +231,7 @@ export default function FloatingProjectsSection() {
                 "--top-d": card.top,
                 "--left-d": card.left,
                 // Mobile: alternate cards between the left and right gutters
-                "--top-m": `${3 + idx * 11.5}%`,
+                "--top-m": `${3 + idx * 10}%`,
                 "--left-m": idx % 2 === 0 ? "4vw" : "auto",
                 "--right-m": idx % 2 === 0 ? "auto" : "4vw",
               } as React.CSSProperties
