@@ -164,13 +164,24 @@ const CERTIFICATES_DATA: Certificate[] = [
  * - Right-side padding: pr-12 sm:pr-24 md:pr-32 lg:pr-36 xl:pr-[10vw] clears the custom fixed sidebar
  * - Cursor Follower: Floating verified credential preview card (CardAward.vue replica)
  */
-export interface CertificatesSectionProps extends React.HTMLAttributes<HTMLElement> { }
+export type CertificatesSectionProps = React.HTMLAttributes<HTMLElement>;
+
+/** Three kinds, four of each */
+const KINDS = [
+  { id: "all", label: "All", test: () => true },
+  { id: "programs", label: "Programs", test: (c: Certificate) => !/SIMULATION|CREDENTIAL/.test(c.tag) },
+  { id: "sims", label: "Job simulations", test: (c: Certificate) => c.tag === "JOB SIMULATION" },
+  { id: "creds", label: "Credentials", test: (c: Certificate) => c.tag === "CREDENTIAL" },
+] as const;
+type KindId = (typeof KINDS)[number]["id"];
 
 const CertificatesSection = forwardRef<HTMLElement, CertificatesSectionProps>(
   (props, forwardedRef) => {
     const sectionRef = useRef<HTMLElement>(null);
     const cardAreaRef = useRef<HTMLDivElement>(null);
     const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
+    const [kind, setKind] = useState<KindId>("all");
+    const swingRef = useRef<HTMLDivElement>(null);
 
     // Forward ref to parent for GSAP ScrollTrigger orchestration
     useImperativeHandle(forwardedRef, () => sectionRef.current as HTMLElement);
@@ -188,7 +199,19 @@ const CertificatesSection = forwardRef<HTMLElement, CertificatesSectionProps>(
       const xTo = gsap.quickTo(cardArea, "x", { duration: 0.35, ease: EASE });
       const yTo = gsap.quickTo(cardArea, "y", { duration: 0.35, ease: EASE });
 
+      // The preview swings with the cursor's sideways speed, like a hung card
+      const swing = swingRef.current;
+      const rotTo = swing ? gsap.quickTo(swing, "rotation", { duration: 0.6, ease: "power3.out" }) : null;
+      let lastX = 0;
+      let calm: number | undefined;
       const handleMouseMove = (e: MouseEvent) => {
+        if (rotTo) {
+          const vx = e.clientX - lastX;
+          lastX = e.clientX;
+          rotTo(Math.max(-16, Math.min(16, vx * 0.6)));
+          window.clearTimeout(calm);
+          calm = window.setTimeout(() => rotTo(0), 90);
+        }
         const rect = section.getBoundingClientRect();
         const relX = e.clientX - rect.left - 117; // offset by half card width (234px / 2)
         const relY = e.clientY - rect.top - 160; // offset by half card height (320px / 2)
@@ -199,6 +222,7 @@ const CertificatesSection = forwardRef<HTMLElement, CertificatesSectionProps>(
       section.addEventListener("mousemove", handleMouseMove);
       return () => {
         section.removeEventListener("mousemove", handleMouseMove);
+        window.clearTimeout(calm);
       };
     }, []);
 
@@ -222,6 +246,7 @@ const CertificatesSection = forwardRef<HTMLElement, CertificatesSectionProps>(
             pointerEvents: "none",
           }}
         >
+          <div ref={swingRef} className="origin-top">
           {activeCardIndex !== null && (
             <div
               className="pointer-events-none select-none relative w-[234px] h-[320px] rounded-[10px] p-[28px_18px] overflow-hidden shadow-[0_25px_50px_rgba(0,0,0,0.5)]"
@@ -278,6 +303,7 @@ const CertificatesSection = forwardRef<HTMLElement, CertificatesSectionProps>(
               </div>
             </div>
           )}
+          </div>
         </div>
 
         {/* ─── Main Content Container (legacy .award-inner & .l-container) ─── */}
@@ -296,6 +322,26 @@ const CertificatesSection = forwardRef<HTMLElement, CertificatesSectionProps>(
                   CERTIFICATES
                 </h2>
               </div>
+              <div className="mt-6 flex flex-wrap lg:flex-col lg:items-start gap-2" role="group" aria-label="Filter certificates">
+                {KINDS.map((k) => {
+                  const n = CERTIFICATES_DATA.filter(k.test).length;
+                  const on = kind === k.id;
+                  return (
+                    <button
+                      key={k.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setKind(k.id)}
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] transition-colors duration-300 ${
+                        on ? "border-[#f0efeb] bg-[#f0efeb] text-black" : "border-[#828282]/40 text-[#828282] hover:border-[#f0efeb] hover:text-[#f0efeb]"
+                      }`}
+                    >
+                      {k.label}
+                      <span className="opacity-60">{String(n).padStart(2, "0")}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* ─── Right Column: Certificate List Container with Aggressive Right Padding ─── */}
@@ -304,15 +350,35 @@ const CertificatesSection = forwardRef<HTMLElement, CertificatesSectionProps>(
               onMouseLeave={() => setActiveCardIndex(null)}
             >
               <div className="relative w-full">
-                {CERTIFICATES_DATA.map((cert, index) => (
+                {CERTIFICATES_DATA.map((cert, index) => {
+                  const shown = KINDS.find((k) => k.id === kind)!.test(cert);
+                  return (
+                  <div
+                    key={cert.id}
+                    className="grid transition-[grid-template-rows,opacity] duration-500"
+                    style={{
+                      gridTemplateRows: shown ? "1fr" : "0fr",
+                      opacity: shown ? 1 : 0,
+                      transitionTimingFunction: "cubic-bezier(0.44,0.05,0.17,1)",
+                    }}
+                    aria-hidden={!shown}
+                  >
+                  <div className="overflow-hidden">
                   <a
                     key={cert.id}
                     href={cert.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="certificate-reveal-item group relative w-full flex flex-col md:flex-row md:items-baseline justify-between py-6 sm:py-8 border-t border-[#828282]/30 text-[#828282] hover:text-white transition-colors duration-300 cursor-pointer will-change-transform no-underline"
+                    tabIndex={shown ? undefined : -1}
+                    className="certificate-reveal-item group relative w-full flex flex-col md:flex-row md:items-baseline justify-between py-6 sm:py-8 px-3 border-t border-[#828282]/30 text-[#828282] transition-colors duration-300 cursor-pointer will-change-transform no-underline"
+                    style={{ "--cb": cert.cardBg, "--ct": cert.cardText } as React.CSSProperties}
                     onMouseEnter={() => setActiveCardIndex(index)}
                   >
+                    {/* The row floods with the certificate's own colour */}
+                    <span
+                      aria-hidden="true"
+                      className="cert-flood pointer-events-none absolute inset-0 bg-[var(--cb)]"
+                    />
                     {/* Interactive BounceLine Divider (strictly pointer-events: none) */}
                     <BounceLine
                       width={1000}
@@ -322,13 +388,13 @@ const CertificatesSection = forwardRef<HTMLElement, CertificatesSectionProps>(
                     />
 
                     {/* Left Column in Row: Issuer */}
-                    <p className="pointer-events-none relative top-0 md:top-[2px] shrink-0 w-full md:w-[240px] text-[12px] md:text-[14px] font-[helvetica,Arial,sans-serif] tracking-[0.02em] uppercase text-[#828282] group-hover:text-white transition-colors duration-300 mb-2 md:mb-0">
+                    <p className="pointer-events-none relative top-0 md:top-[2px] shrink-0 w-full md:w-[240px] text-[12px] md:text-[14px] font-[helvetica,Arial,sans-serif] tracking-[0.02em] uppercase text-[#828282] group-hover:text-[var(--ct)] transition-colors duration-300 mb-2 md:mb-0">
                       {cert.issuer}
                     </p>
 
                     {/* Center/Right in Row: Ultra-Condensed Title */}
                     <p
-                      className="pointer-events-none flex-1 text-[clamp(44px,5.8vw,68px)] max-[767px]:text-[clamp(36px,10vw,48px)] leading-[0.88] tracking-[0.02em] uppercase text-[#828282] group-hover:text-white transition-colors duration-300"
+                      className="pointer-events-none relative flex-1 text-[clamp(44px,5.8vw,68px)] max-[767px]:text-[clamp(36px,10vw,48px)] leading-[0.88] tracking-[0.02em] uppercase text-[#828282] group-hover:text-[var(--ct)] transition-colors duration-300"
                       style={{ fontFamily: "var(--font-six-caps)" }}
                     >
                       {cert.title}
@@ -336,13 +402,16 @@ const CertificatesSection = forwardRef<HTMLElement, CertificatesSectionProps>(
 
                     {/* Right-most column in Row: Tag / Category */}
                     <p
-                      className="pointer-events-none shrink-0 hidden sm:block text-[clamp(36px,4.5vw,56px)] leading-[0.88] tracking-[0.02em] uppercase text-[#828282]/50 group-hover:text-white/80 transition-colors duration-300 md:ml-4"
+                      className="pointer-events-none relative shrink-0 hidden sm:block text-[clamp(36px,4.5vw,56px)] leading-[0.88] tracking-[0.02em] uppercase text-[#828282]/50 group-hover:text-[var(--ct)] transition-colors duration-300 md:ml-4"
                       style={{ fontFamily: "var(--font-six-caps)" }}
                     >
                       {cert.tag}
                     </p>
                   </a>
-                ))}
+                  </div>
+                  </div>
+                  );
+                })}
 
                 {/* Bottom Closing Line (strictly pointer-events: none) */}
                 <div className="relative w-full h-[1px] border-b border-[#828282]/30 !pointer-events-none">

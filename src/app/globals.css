@@ -118,3 +118,13 @@ body::-webkit-scrollbar {
 .ev-title:hover {
   color: #0a0a0a !important;
 }
+
+/* /about certificates: the hovered row floods with its own colour */
+.cert-flood {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.5s cubic-bezier(0.44, 0.05, 0.17, 1);
+}
+.group:hover > .cert-flood,
+.group:focus-visible > .cert-flood {
+  clip-path: inset(0 0 0 0);
+}
