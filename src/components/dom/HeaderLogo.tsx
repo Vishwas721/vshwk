@@ -66,15 +66,22 @@ export default function HeaderLogo({
   useEffect(() => {
     const text = textRef.current;
     const sections = [...document.querySelectorAll<HTMLElement>("[data-logo-ink]")];
-    if (!text || sections.length === 0) return;
+    if (!text) return;
 
     const baseInk = ink ?? INK;
     const active = new Set<HTMLElement>();
+    // A live scene can also ask for an ink ("logo-ink" event, detail: colour or null)
+    let asked: string | null = null;
     const apply = () => {
       // Last active section in document order wins
       const current = sections.filter((s) => active.has(s)).pop();
-      gsap.to(text, { color: current?.dataset.logoInk ?? baseInk, duration: 0.3, ease: EASE, overwrite: "auto" });
+      gsap.to(text, { color: current?.dataset.logoInk ?? asked ?? baseInk, duration: 0.3, ease: EASE, overwrite: "auto" });
     };
+    const onAsk = (e: Event) => {
+      asked = (e as CustomEvent<string | null>).detail;
+      apply();
+    };
+    window.addEventListener("logo-ink", onAsk);
 
     // The logo spans roughly the top 70px of the viewport
     const triggers = sections.map((section) =>
@@ -93,6 +100,7 @@ export default function HeaderLogo({
     );
 
     return () => {
+      window.removeEventListener("logo-ink", onAsk);
       triggers.forEach((t) => t.kill());
       gsap.killTweensOf(text);
       gsap.set(text, { color: baseInk });

@@ -143,3 +143,25 @@ body::-webkit-scrollbar {
     animation: none;
   }
 }
+
+/* /about meet story: caption and giant word rise in on each fact */
+.meet-cap {
+  animation: meet-rise 0.6s cubic-bezier(0.44, 0.05, 0.17, 1) both;
+}
+.meet-word {
+  animation: meet-rise 0.8s cubic-bezier(0.44, 0.05, 0.17, 1) both;
+}
+@keyframes meet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+.meet-cue {
+  animation: meet-bob 1.4s ease-in-out infinite;
+}
+@keyframes meet-bob {
+  50% {
+    transform: translateY(6px);
+  }
+}
