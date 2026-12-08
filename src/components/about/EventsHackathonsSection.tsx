@@ -78,7 +78,7 @@ const EVENTS_DATA: EventItem[] = [
   },
 ];
 
-export interface EventsHackathonsSectionProps extends React.HTMLAttributes<HTMLElement> { }
+export type EventsHackathonsSectionProps = React.HTMLAttributes<HTMLElement>;
 
 /**
  * EventsHackathonsSection
@@ -106,6 +106,10 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
 
     const [activeTicket, setActiveTicket] = useState<EventItem | null>(null);
     const [hoveredEventId, setHoveredEventId] = useState<string | null>(null);
+    // The stop nearest the middle of the screen: solid type, stamped, lit on the route
+    const [current, setCurrent] = useState(0);
+    const stampRef = useRef<HTMLDivElement>(null);
+    const firstStamp = useRef(true);
 
     // Forward ref to parent
     useImperativeHandle(forwardedRef, () => sectionRef.current as HTMLElement);
@@ -124,6 +128,22 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
       });
     }, []);
 
+    // ─── Stamp: thumps down each time the current stop changes ───
+    useEffect(() => {
+      const el = stampRef.current;
+      if (!el) return;
+      if (firstStamp.current) {
+        firstStamp.current = false;
+        gsap.set(el, { rotate: -12 });
+        return;
+      }
+      gsap.fromTo(
+        el,
+        { scale: 1.45, rotate: -12 + (current % 2 ? 14 : -14), opacity: 0.2 },
+        { scale: 1, rotate: -12 + (current % 2 ? 6 : -6), opacity: 1, duration: 0.45, ease: "back.out(2.4)" }
+      );
+    }, [current]);
+
     // ─── Step 2: Scroll-Driven Horizontal Translation via ScrollTrigger ───
     useGSAP(
       () => {
@@ -137,9 +157,31 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
           return Math.max(0, trackWidth - viewportWidth + 160); // 160px end padding
         };
 
+        const titles = Array.from(track.querySelectorAll<HTMLElement>(".ev-title"));
+        let last = -1;
+        const spot = () => {
+          const mid = window.innerWidth / 2;
+          let best = 0;
+          let bestD = Infinity;
+          titles.forEach((t, i) => {
+            const r = t.getBoundingClientRect();
+            const d = Math.abs(r.left + r.width / 2 - mid);
+            if (d < bestD) {
+              bestD = d;
+              best = i;
+            }
+          });
+          if (best !== last) {
+            last = best;
+            setCurrent(best);
+          }
+        };
+        spot();
+
         const horizontalTween = gsap.to(track, {
           x: () => -getScrollAmount(),
           ease: "none",
+          onUpdate: spot,
           scrollTrigger: {
             trigger: section,
             start: "top top",
@@ -256,7 +298,8 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
                     href={event.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`inline-block cursor-pointer px-4 sm:px-8 py-2 uppercase leading-[0.82] tracking-tight transition-opacity duration-300 hover:opacity-70 ${isCurrentHovered
+                    data-on={EVENTS_DATA[current]?.id === event.id || undefined}
+                    className={`ev-title inline-block cursor-pointer px-4 sm:px-8 py-2 uppercase leading-[0.82] tracking-tight transition-opacity duration-300 hover:opacity-70 ${isCurrentHovered
                       ? "!opacity-100 text-black"
                       : "text-[#0a0a0a]"
                       }`}
@@ -291,10 +334,52 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
           </div>
         </div>
 
-        {/* ─── Bottom Meta Bar ─── */}
-        <div className="relative z-10 w-full pl-6 sm:pl-12 pr-6 sm:pr-[120px] flex justify-between items-center gap-4 text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase opacity-75">
-          <span>06 OFFICIAL STOPS</span>
-          <span>COMPETITIONS & RECOGNITION</span>
+        {/* ─── The route: six stops, the current one lit ─── */}
+        <div className="relative z-10 w-full pl-6 sm:pl-12 pr-6 sm:pr-[120px]">
+          <div className="relative flex items-center justify-between">
+            <div className="absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-[#0a0a0a]/20" aria-hidden="true" />
+            <div
+              className="absolute left-0 top-1/2 h-[2px] -translate-y-1/2 bg-[#0a0a0a] origin-left transition-transform duration-700"
+              style={{ width: "100%", transform: `scaleX(${current / (EVENTS_DATA.length - 1)})`, transitionTimingFunction: "cubic-bezier(0.44,0.05,0.17,1)" }}
+              aria-hidden="true"
+            />
+            {EVENTS_DATA.map((ev, i) => (
+              <span key={ev.id} className="relative flex flex-col items-center">
+                <span
+                  className="block h-3 w-3 rounded-full border-2 border-[#0a0a0a] transition-all duration-500"
+                  style={{
+                    backgroundColor: i <= current ? "#0a0a0a" : "#F37021",
+                    transform: i === current ? "scale(1.7)" : "scale(1)",
+                  }}
+                />
+                <span
+                  className="absolute top-5 whitespace-nowrap font-mono text-[9px] sm:text-[10px] tracking-[0.2em] transition-opacity duration-300"
+                  style={{ opacity: i === current ? 1 : 0.45 }}
+                >
+                  {ev.code}
+                </span>
+              </span>
+            ))}
+          </div>
+          <div className="mt-9 flex justify-between items-center gap-4 text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase opacity-75">
+            <span>{`STOP ${EVENTS_DATA[current].code} / ${String(EVENTS_DATA.length).padStart(2, "0")}`}</span>
+            <span className="text-right">{EVENTS_DATA[current].subtitle}</span>
+          </div>
+        </div>
+
+        {/* ─── The stamp: re-stamped for every stop ─── */}
+        <div
+          ref={stampRef}
+          className="pointer-events-none absolute right-6 sm:right-[140px] top-[18%] sm:top-[16%] z-20 flex h-[120px] w-[120px] sm:h-[150px] sm:w-[150px] flex-col items-center justify-center rounded-full border-[3px] border-dashed border-[#0a0a0a] text-center text-[#0a0a0a] mix-blend-multiply"
+          aria-hidden="true"
+        >
+          <span className="font-mono text-[9px] tracking-[0.25em]">STOP</span>
+          <span className="text-[56px] sm:text-[72px] leading-[0.8]" style={{ fontFamily: "var(--font-six-caps)" }}>
+            {EVENTS_DATA[current].code}
+          </span>
+          <span className="mt-1 max-w-[100px] font-mono text-[8px] sm:text-[9px] leading-tight tracking-[0.15em] uppercase">
+            {EVENTS_DATA[current].category}
+          </span>
         </div>
 
         {/* ─── Step 4: The Monolithic Ticket Cursor Element ─── */}
