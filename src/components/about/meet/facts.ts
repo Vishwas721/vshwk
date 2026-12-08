@@ -58,8 +58,7 @@ const ALL: Fact[] = [
   {
     id: "cgpa",
     label: "CGPA",
-    // Fill in to show this face (e.g. "8.9")
-    value: null,
+    value: "9.16",
     detail: "Cumulative grade point average at REVA University.",
     word: "CGPA",
     page: "#C2361F",
