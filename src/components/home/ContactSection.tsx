@@ -10,6 +10,12 @@ import Link from "next/link";
 import { PROJECTS, projectHref } from "@/data/projects";
 import LiquidLayer from "@/components/liquid/LiquidLayer";
 import KineticText from "@/components/dom/KineticText";
+import IstClock from "@/components/dom/IstClock";
+import LetsTalk from "@/components/home/LetsTalk";
+import { useLenis } from "lenis/react";
+
+/** The project still in progress (its timeline runs to "present") */
+const NOW_BUILDING = PROJECTS.find((p) => /present/i.test(p.timeline));
 
 // Register plugins client-side only
 if (typeof window !== "undefined") {
@@ -21,6 +27,7 @@ export default function ContactSection() {
   const pinkBubbleRef = useRef<HTMLDivElement>(null);
   const card1Ref = useRef<HTMLDivElement>(null);
   const card2Ref = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
 
   useGSAP(
     () => {
@@ -42,6 +49,22 @@ export default function ContactSection() {
             },
           }
         );
+      }
+
+      // ─── The statement slides together, line by line, from alternating sides ───
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const lines = gsap.utils.toArray<HTMLElement>(".ct-line", sectionRef.current);
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: sectionRef.current, start: "top 85%", end: "top 5%", scrub: 0.6 },
+        });
+        lines.forEach((el, i) => {
+          tl.fromTo(
+            el,
+            { xPercent: i % 2 ? 55 : -55, opacity: 0.15 },
+            { xPercent: 0, opacity: 1, ease: "power2.out", duration: 1 },
+            i * 0.12
+          );
+        });
       }
 
       // ─── Step 4: Interactive Draggable Cards with Inertia ───
@@ -130,27 +153,27 @@ export default function ContactSection() {
             style={{ fontFamily: "var(--font-six-caps)" }}
           >
             {/* 17 chars -> needs large size */}
-            <span className="block w-full text-center whitespace-nowrap text-[13.3vw]">
+            <span className="ct-line block w-full text-center whitespace-nowrap text-[13.3vw]">
               <KineticText text="I AM A FULL-STACK" />
             </span>
 
             {/* 13 chars -> needs MASSIVE size */}
-            <span className="block w-full text-center whitespace-nowrap text-[18.2vw]">
+            <span className="ct-line block w-full text-center whitespace-nowrap text-[18.2vw]">
               <KineticText text="& AI ENGINEER" />
             </span>
 
             {/* 26 chars -> needs small size */}
-            <span className="block w-full text-center whitespace-nowrap text-[8.3vw]">
+            <span className="ct-line block w-full text-center whitespace-nowrap text-[8.3vw]">
               <KineticText text="FOCUSED ON BUILDING" />
             </span>
 
             {/* 28 chars -> needs smallest size */}
-            <span className="block w-full text-center whitespace-nowrap text-[7.8vw]">
+            <span className="ct-line block w-full text-center whitespace-nowrap text-[7.8vw]">
               <KineticText text="SYSTEMS THAT ARE USEFUL" />
             </span>
 
             {/* 17 chars -> needs large size */}
-            <span className="block w-full text-center whitespace-nowrap text-[13.2vw]">
+            <span className="ct-line block w-full text-center whitespace-nowrap text-[13.2vw]">
               <KineticText text="AS MY MAIN FOCUS." />
             </span>
           </div>
@@ -158,7 +181,7 @@ export default function ContactSection() {
 
         {/* ─── Bottom Area: Left Index Menu & Bottom Name ─── */}
         {/* Mobile: large top margin reserves the space where the two cards sit */}
-        <div className="w-[90vw] mx-auto mt-[464px] md:mt-24">
+        <div className="w-[90vw] mx-auto mt-[464px] md:mt-24 md:pr-[120px]">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 w-full">
             {/* Left Index Menu */}
             <div className="relative z-20">
@@ -189,20 +212,32 @@ export default function ContactSection() {
               </ul>
             </div>
 
-            {/* Giant Bottom Name anchoring right side */}
-            <div className="relative z-0 select-none pointer-events-none md:text-right overflow-hidden leading-none">
-              <span
-                className="block font-custom-condensed text-[clamp(4.5rem,18vw,20rem)] leading-[0.74] uppercase text-[var(--pal-card-ink)] opacity-90"
-                style={{ fontFamily: "var(--font-six-caps)" }}
-              >
-                VISHWAS K
-              </span>
-            </div>
+            {/* The sign-off: an ink lens in the words, a click writes to me */}
+            <LetsTalk />
           </div>
 
-          {/* Bottom Footer Line */}
-          <div className="mt-12 pt-6 border-t border-[var(--pal-card-ink)]/20 flex flex-col sm:flex-row justify-between items-center text-[10px] sm:text-xs font-mono uppercase tracking-widest text-[var(--pal-card-ink)]/60 w-full">
-            <span>© 2026 VISHWAS K. ALL RIGHTS RESERVED.</span>
+          {/* Bottom Footer Line: the time where I am, what I'm building, a way back up */}
+          <div className="mt-12 pt-6 border-t border-[var(--pal-card-ink)]/20 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 items-center text-[10px] sm:text-xs font-mono uppercase tracking-widest text-[var(--pal-card-ink)]/70 w-full">
+            <span>© 2026 Vishwas K</span>
+            <span className="sm:text-center">
+              India · <IstClock seconds={false} /> IST
+              {NOW_BUILDING && (
+                <>
+                  {" · Now building "}
+                  <Link href={projectHref(NOW_BUILDING.slug)} className="underline underline-offset-4 hover:text-[var(--pal-card-ink)]">
+                    {NOW_BUILDING.name}
+                  </Link>
+                </>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => lenis?.scrollTo(0, { duration: 2.2 })}
+              className="group justify-self-start sm:justify-self-end inline-flex items-center gap-2 uppercase tracking-widest hover:text-[var(--pal-card-ink)]"
+            >
+              Back to the top
+              <span className="inline-block transition-transform duration-300 group-hover:-translate-y-1">↑</span>
+            </button>
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import IstClock from "@/components/dom/IstClock";
+import React, { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { LiquidClip } from "@/lib/liquid/LiquidClip";
 import Link from "next/link";
@@ -30,19 +31,6 @@ export const COMMAND_ROUTES: CommandRoute[] = [
 ];
 
 /** India Standard Time, ticking while the menu is open */
-function IstClock({ on }: { on: boolean }) {
-  const [now, setNow] = useState("");
-  useEffect(() => {
-    if (!on) return;
-    const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    const tick = () => setNow(fmt.format(new Date()));
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [on]);
-  return <span suppressHydrationWarning>{now || "--:--:--"}</span>;
-}
-
 /** The panel pours in from the right edge: a huge circle whose rim is liquid */
 const pourIn = (p: number, w: number, h: number) => {
   const cx = w + h * 0.9;

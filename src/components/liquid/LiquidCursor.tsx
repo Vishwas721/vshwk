@@ -27,13 +27,15 @@ export default function LiquidCursor() {
     const renderer = LiquidRenderer.create(canvas, 1);
     if (!renderer) return;
 
-    const mouse = { x: -1e4, y: -1e4, in: false, hot: false, lastX: 0, lastY: 0, speed: 0 };
+    const mouse = { x: -1e4, y: -1e4, in: false, hot: false, off: false, lastX: 0, lastY: 0, speed: 0 };
     const onMove = (e: MouseEvent) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
       mouse.in = true;
       const t = e.target as Element | null;
       mouse.hot = !!t?.closest?.("a, button, [role='link'], [role='button'], input, textarea, select, label");
+      // Elements that draw their own cursor (data-cursor-off) hide this one
+      mouse.off = !!t?.closest?.("[data-cursor-off]");
     };
     const onLeave = () => (mouse.in = false);
     window.addEventListener("mousemove", onMove, { passive: true });
@@ -68,7 +70,7 @@ export default function LiquidCursor() {
       mouse.lastY = mouse.y;
       mouse.speed += (inst - mouse.speed) * 0.1;
 
-      const show = mouse.in && !overLiquidHost();
+      const show = mouse.in && !mouse.off && !overLiquidHost();
       blobs.length = 0;
       let any = false;
       TRAIL.forEach((d, i) => {
