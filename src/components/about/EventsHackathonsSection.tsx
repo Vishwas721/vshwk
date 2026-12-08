@@ -264,7 +264,7 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
         <div id="events" className="absolute top-0 pointer-events-none" aria-hidden="true" />
 
         {/* ─── Top Category Header & Indicator ─── */}
-        <div className="relative z-10 w-full px-6 sm:px-12 flex justify-between items-center text-[#0a0a0a]">
+        <div className="relative z-10 w-full pl-6 sm:pl-12 pr-6 sm:pr-12 md:pr-[160px] flex justify-between items-center text-[#0a0a0a]">
           <div className="flex items-center gap-2">
             <span className="text-[28px] sm:text-[32px] leading-none font-bold indent-[-2px]">
               ・
@@ -335,7 +335,7 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
         </div>
 
         {/* ─── The route: six stops, the current one lit ─── */}
-        <div className="relative z-10 w-full pl-6 sm:pl-12 pr-6 sm:pr-[120px]">
+        <div className="relative z-10 w-full pl-6 sm:pl-12 pr-6 sm:pr-12 md:pr-[160px]">
           <div className="relative flex items-center justify-between">
             <div className="absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-[#0a0a0a]/20" aria-hidden="true" />
             <div
@@ -370,7 +370,7 @@ const EventsHackathonsSection = forwardRef<HTMLElement, EventsHackathonsSectionP
         {/* ─── The stamp: re-stamped for every stop ─── */}
         <div
           ref={stampRef}
-          className="pointer-events-none absolute right-6 sm:right-[140px] top-[18%] sm:top-[16%] z-20 flex h-[120px] w-[120px] sm:h-[150px] sm:w-[150px] flex-col items-center justify-center rounded-full border-[3px] border-dashed border-[#0a0a0a] text-center text-[#0a0a0a] mix-blend-multiply"
+          className="pointer-events-none absolute right-6 sm:right-12 md:right-[180px] top-[18%] sm:top-[16%] z-20 flex h-[120px] w-[120px] sm:h-[150px] sm:w-[150px] flex-col items-center justify-center rounded-full border-[3px] border-dashed border-[#0a0a0a] text-center text-[#0a0a0a] mix-blend-multiply"
           aria-hidden="true"
         >
           <span className="font-mono text-[9px] tracking-[0.25em]">STOP</span>
