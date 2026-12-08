@@ -128,3 +128,18 @@ body::-webkit-scrollbar {
 .group:focus-visible > .cert-flood {
   clip-path: inset(0 0 0 0);
 }
+
+/* 404: the empty turntable keeps spinning */
+.nf-spin {
+  animation: nf-spin 6s linear infinite;
+}
+@keyframes nf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-spin {
+    animation: none;
+  }
+}
