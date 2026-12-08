@@ -1,14 +1,16 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useCoarsePointer } from "@/hooks/useCoarsePointer";
 import { PROJECTS, FEATURED_SLUGS, projectHref } from "@/data/projects";
+import { EASE } from "@/lib/motion";
 import ProjectMotif from "@/components/projects/ProjectMotif";
 import { curtainNavigate } from "@/components/layout/PageCurtain";
+import { scrollVelocity } from "@/lib/scrollVelocity";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -34,14 +36,55 @@ export const PROJECT_CARDS = PROJECTS.filter(
 
 const MARQUEE_TEXT = "MAINLY A SELECTION OF PROJECTS THAT I HAVE FOCUSED ON. — ";
 
+/** Line 2 spells out the names of the cards below */
+function NameRun({ lit, onPick }: { lit: string | null; onPick: (slug: string, el: HTMLElement) => void }) {
+  return (
+    <div className="flex shrink-0 items-center">
+      {PROJECT_CARDS.map(({ project: p }) => {
+        const on = lit === p.slug;
+        return (
+          <React.Fragment key={p.slug}>
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={(e) => onPick(p.slug, e.currentTarget)}
+              className="mq-name relative inline-block cursor-pointer px-3 md:px-6 text-[clamp(4.2rem,11.2vw,11.2rem)] leading-[0.88] uppercase tracking-[-0.01em]"
+              data-on={on || undefined}
+              data-slug={p.slug}
+              style={
+                {
+                  fontFamily: "var(--font-six-caps)",
+                  "--acc": p.theme.accent,
+                  "--abg": p.theme.bg,
+                } as React.CSSProperties
+              }
+            >
+              <span className="mq-band" aria-hidden="true" />
+              <span className="relative">{p.name}</span>
+            </button>
+            <span
+              className="inline-block px-2 md:px-4 text-[clamp(2.4rem,6vw,6rem)] leading-none text-[#302c1a]/40 transition-transform duration-500"
+              style={{ fontFamily: "var(--font-six-caps)", transform: on ? "rotate(180deg) scale(1.3)" : undefined }}
+              aria-hidden="true"
+            >
+              ✳
+            </span>
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * FloatingProjectsSection
  *
  * Implements:
  * 1. Dual-line continuous infinite marquee loop:
  *    - Continuous auto-drift at baseline speed.
- *    - Line 1 drifts LEFT, Line 2 drifts RIGHT.
- *    - Dynamic timeScale modulation linked to vertical scroll velocity via ScrollTrigger.
+ *    - Line 1 (the statement) drifts LEFT, line 2 (the card names) drifts RIGHT.
+ *    - Scroll speed drives their speed; scrolling up turns both round.
+ *    - The card being hovered or dragged lights its name in its own colours.
  *    - Thin dark divider lines above, between, and below marquee text rows.
  * 2. Top metadata header safely padded away from fixed custom scrollbar.
  * 3. Free Drag Playground of every non-featured project (data from @/data/projects):
@@ -62,6 +105,46 @@ export default function FloatingProjectsSection() {
   // Card motifs rest on a still frame and only animate while hovered (mouse);
   // eight animated SVGs at once made phone scrolling stutter
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
+  // The card in the hand (hovered or being dragged) lights its name in line 2
+  const [dragSlug, setDragSlug] = useState<string | null>(null);
+  const lit = dragSlug ?? hoveredSlug;
+  const litRef = useRef<string | null>(null);
+  useEffect(() => {
+    litRef.current = lit;
+  }, [lit]);
+  // Line 2's loop; a lit name glides to the middle of the screen and waits there
+  const names = useRef<gsap.core.Tween | null>(null);
+  useEffect(() => {
+    const tw = names.current;
+    const line = line2Ref.current;
+    if (!tw || !line) return;
+    if (!lit) {
+      tw.resume();
+      return;
+    }
+    const el = line.querySelector<HTMLElement>(`.mq-name[data-slug="${lit}"]`);
+    if (!el) return;
+    tw.pause();
+    // The line is two identical runs; x = -R + R * progress
+    const R = line.scrollWidth / 2;
+    const target = window.innerWidth / 2 - (el.offsetLeft + el.offsetWidth / 2);
+    let p = (target + R) / R;
+    p -= Math.floor(p);
+    const from = tw.progress();
+    let d = p - from;
+    d -= Math.round(d);
+    const proxy = { v: from };
+    const glide = gsap.to(proxy, {
+      v: from + d,
+      duration: 0.9,
+      ease: EASE,
+      onUpdate: () => tw.progress(proxy.v - Math.floor(proxy.v)),
+    });
+    return () => {
+      glide.kill();
+    };
+  }, [lit]);
+  const pickName = (slug: string, el: HTMLElement) => curtainNavigate(projectHref(slug), el);
 
   useGSAP(
     () => {
@@ -70,51 +153,36 @@ export default function FloatingProjectsSection() {
       const section = sectionRef.current;
       if (!line1 || !line2 || !section) return;
 
-      // ─── Continuous TimeScale Dual Marquee ───
-      // Line 1: moves continuously to the LEFT (xPercent: -50)
-      const marqueeTween1 = gsap.to(line1, {
-        xPercent: -50,
-        repeat: -1,
-        duration: 15,
-        ease: "none",
-      });
+      // ─── Dual marquee, steered by the scroll ───
+      // Line 1 drifts left, line 2 right. Scrolling speeds both up, and
+      // scrolling back up turns them round. A card in the hand slows line 1
+      // and parks its own name mid-screen on line 2 (effect above).
+      const marqueeTween1 = gsap.to(line1, { xPercent: -50, repeat: -1, duration: 15, ease: "none" });
       marqueeTween1.totalTime(marqueeTween1.duration() * 100);
-
-      // Line 2: moves continuously to the RIGHT (-50% to 0%)
-      const marqueeTween2 = gsap.fromTo(
-        line2,
-        { xPercent: -50 },
-        {
-          xPercent: 0,
-          repeat: -1,
-          duration: 15,
-          ease: "none",
-        }
-      );
+      const marqueeTween2 = gsap.fromTo(line2, { xPercent: -50 }, { xPercent: 0, repeat: -1, duration: 22, ease: "none" });
       marqueeTween2.totalTime(marqueeTween2.duration() * 100);
+      names.current = marqueeTween2;
 
-      // Scroll velocity dynamically drives timeScale and direction
-      ScrollTrigger.create({
-        trigger: section,
-        start: "top bottom",
-        end: "bottom top",
-        onUpdate: (self) => {
-          const velocity = self.getVelocity();
-          const targetTimeScale = 1 + velocity / 100;
-
-          gsap.to([marqueeTween1, marqueeTween2], {
-            timeScale: targetTimeScale,
-            duration: 0.5,
-            overwrite: true,
-            onComplete: () => {
-              gsap.to([marqueeTween1, marqueeTween2], {
-                timeScale: 1,
-                duration: 0.5,
-              });
-            },
-          });
-        },
-      });
+      let dir = 1;
+      let ts = 1;
+      let visible = false;
+      const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+      io.observe(section);
+      const tick = () => {
+        if (!visible) return;
+        const v = scrollVelocity();
+        if (Math.abs(v) > 0.6) dir = v > 0 ? 1 : -1;
+        const slow = litRef.current ? 0.22 : 1;
+        const target = dir * (1 + Math.min(6, Math.abs(v) * 0.18)) * slow;
+        ts += (target - ts) * 0.08;
+        marqueeTween1.timeScale(ts);
+        if (!marqueeTween2.paused()) marqueeTween2.timeScale(ts);
+      };
+      gsap.ticker.add(tick);
+      return () => {
+        gsap.ticker.remove(tick);
+        io.disconnect();
+      };
     },
     { scope: sectionRef }
   );
@@ -165,31 +233,11 @@ export default function FloatingProjectsSection() {
           </div>
         </div>
 
-        {/* Marquee Line 2 (Continuous Right Drift + Border Below) */}
+        {/* Marquee Line 2: the names of the cards below, drifting the other way */}
         <div className="overflow-hidden w-full whitespace-nowrap py-2 sm:py-3.5 border-b border-[#2d2a26]">
-          <div ref={line2Ref} className="flex w-max will-change-transform">
-            <div className="flex shrink-0">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <span
-                  key={i}
-                  className="inline-block text-[clamp(4.2rem,11.2vw,11.2rem)] leading-[0.88] uppercase tracking-[-0.01em] text-[#302c1a] px-4 md:px-8 select-none"
-                  style={{ fontFamily: "var(--font-six-caps)" }}
-                >
-                  {MARQUEE_TEXT}
-                </span>
-              ))}
-            </div>
-            <div className="flex shrink-0">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <span
-                  key={`dup-${i}`}
-                  className="inline-block text-[clamp(4.2rem,11.2vw,11.2rem)] leading-[0.88] uppercase tracking-[-0.01em] text-[#302c1a] px-4 md:px-8 select-none"
-                  style={{ fontFamily: "var(--font-six-caps)" }}
-                >
-                  {MARQUEE_TEXT}
-                </span>
-              ))}
-            </div>
+          <div ref={line2Ref} className="relative flex w-max will-change-transform">
+            <NameRun lit={lit} onPick={pickName} />
+            <NameRun lit={lit} onPick={pickName} />
           </div>
         </div>
       </div>
@@ -205,7 +253,9 @@ export default function FloatingProjectsSection() {
             onHoverEnd={() => setHoveredSlug((s) => (s === card.project.slug ? null : s))}
             onDragStart={() => {
               draggedRef.current = true;
+              setDragSlug(card.project.slug);
             }}
+            onDragEnd={() => setDragSlug(null)}
             onPointerDown={() => {
               draggedRef.current = false;
             }}
