@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { LiquidClip } from "@/lib/liquid/LiquidClip";
 import Link from "next/link";
 import { PROJECTS, projectHref } from "@/data/projects";
 import ProjectMotif from "@/components/projects/ProjectMotif";
@@ -15,54 +17,46 @@ export interface CommandRoute {
   index: string;
   label: string;
   href: string;
-  hoverBg: string;
-  hoverText: string;
-  span?: string;
+  /** One line shown on hover: what's behind the link */
+  hint: string;
 }
 
 export const COMMAND_ROUTES: CommandRoute[] = [
-  {
-    id: "about",
-    index: "01",
-    label: "ABOUT",
-    href: "/about",
-    hoverBg: "hover:bg-[#F5B041]", // Mustard Yellow
-    hoverText: "group-hover:text-black",
-  },
-  {
-    id: "certificates",
-    index: "02",
-    label: "CERTIFICATES",
-    href: "/about#certificates",
-    hoverBg: "hover:bg-[#A9DFBF]", // Soft Green
-    hoverText: "group-hover:text-black",
-  },
-  {
-    id: "events",
-    index: "03",
-    label: "EVENTS",
-    href: "/about#events",
-    hoverBg: "hover:bg-[#EA580C]", // Burnt Orange
-    hoverText: "group-hover:text-white",
-  },
-  {
-    id: "skills",
-    index: "04",
-    label: "SKILLS",
-    href: "/about#skills",
-    hoverBg: "hover:bg-[#2563EB]", // Royal Blue
-    hoverText: "group-hover:text-white",
-  },
-  {
-    id: "projects",
-    index: "05",
-    label: "PROJECTS",
-    href: "/#projects",
-    hoverBg: "hover:bg-[#F5CBA7]", // Peach
-    hoverText: "group-hover:text-black",
-    span: "col-span-2",
-  },
+  { id: "about", index: "01", label: "About", href: "/about", hint: "Who's behind all this" },
+  { id: "certificates", index: "02", label: "Certificates", href: "/about#certificates", hint: "Proof of the learning, on paper" },
+  { id: "events", index: "03", label: "Events", href: "/about#events", hint: "Hackathons and rooms I've been in" },
+  { id: "skills", index: "04", label: "Skills", href: "/about#skills", hint: "The toolbox, rated honestly" },
+  { id: "projects", index: "05", label: "Projects", href: "/#projects", hint: "The three machines on the table" },
 ];
+
+/** India Standard Time, ticking while the menu is open */
+function IstClock({ on }: { on: boolean }) {
+  const [now, setNow] = useState("");
+  useEffect(() => {
+    if (!on) return;
+    const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const tick = () => setNow(fmt.format(new Date()));
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [on]);
+  return <span suppressHydrationWarning>{now || "--:--:--"}</span>;
+}
+
+/** The panel pours in from the right edge: a huge circle whose rim is liquid */
+const pourIn = (p: number, w: number, h: number) => {
+  const cx = w + h * 0.9;
+  const cy = h / 2;
+  const r = p * (Math.hypot(cx, cy) + 80);
+  return { cx, cy, rx: r, ry: r };
+};
+
+/** Hover flood: the row fills with colour from where the cursor came in */
+const floodFrom = (e: React.PointerEvent<HTMLElement>) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--fx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--fy", `${e.clientY - r.top}px`);
+};
 
 /**
  * Sidebar — 1:1 Architectural & UX Replica of Hisami Kurita's BaseHambergerMenu.vue
@@ -98,6 +92,24 @@ export default function Sidebar() {
   const line01Ref = useRef<HTMLSpanElement>(null);
   const line02Ref = useRef<HTMLSpanElement>(null);
   const isFirstRender = useRef(true);
+  const pourRef = useRef<LiquidClip | null>(null);
+  const pathname = usePathname();
+
+  // The inner panel's liquid reveal
+  useEffect(() => {
+    const el = contentsRef.current;
+    if (!el) return;
+    const clip = new LiquidClip(el, { shape: pourIn, amp: 40, surge: 120, seed: 4.2 });
+    pourRef.current = clip;
+    return () => clip.kill();
+  }, []);
+  useEffect(() => {
+    const clip = pourRef.current;
+    if (!clip) return;
+    gsap.killTweensOf(clip);
+    if (isSidebarOpen) gsap.fromTo(clip, { progress: 0.001 }, { progress: 1, duration: 0.95, delay: 0.12, ease: EASE });
+    else gsap.to(clip, { progress: 0, duration: 0.35, ease: "power2.in" });
+  }, [isSidebarOpen]);
 
   useGSAP(
     () => {
@@ -429,7 +441,7 @@ export default function Sidebar() {
         data-lenis-prevent="true"
         data-lenis-prevent-wheel="true"
         aria-label="Site navigation menu"
-        className="fixed top-0 right-0 h-[100dvh] w-[560px] max-[767px]:w-full z-[999] pl-[50px] max-[767px]:pl-0 overscroll-contain bg-[#dfded9] pointer-events-none translate-x-full will-change-transform"
+        className="fixed top-0 right-0 h-[100dvh] w-[560px] max-[767px]:w-full z-[999] pl-[50px] max-[767px]:pl-0 overscroll-contain bg-transparent pointer-events-none translate-x-full will-change-transform"
       >
         {/* 
           ─── The Close Button ("X") ───
@@ -477,119 +489,122 @@ export default function Sidebar() {
           data-lenis-prevent="true"
           data-lenis-prevent-wheel="true"
           onWheel={(e) => e.stopPropagation()}
-          className="relative z-10 w-full h-full bg-[#bcbbb4] rounded-l-[2rem] max-[767px]:rounded-l-[1rem] shadow-[-20px_0px_50px_rgba(0,0,0,0.15)] inset-shadow-[35px_60px_50px_20px_rgba(24,23,13,0.50)]
-            pt-[50px] pb-[50px] pr-[26px] pl-[24px] max-[767px]:px-[12px] max-[767px]:py-[38px]
+          className="relative z-10 w-full h-full rounded-l-[2rem] max-[767px]:rounded-l-none shadow-[-20px_0px_50px_rgba(0,0,0,0.25)]
+            pt-[50px] pb-[40px] pr-[26px] pl-[28px] max-[767px]:px-[16px] max-[767px]:pt-[86px] max-[767px]:pb-[30px]
             overflow-y-auto overflow-x-hidden overscroll-contain
             [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]
-            opacity-0 pointer-events-none"
+            opacity-0 pointer-events-none text-[#FBF7EE]"
+          style={{ backgroundColor: "var(--pal-ink)" }}
         >
-          {/* Main Top Navigation Headings (Exact legacy typography math: Six Caps 120px / SP: 28.8vw, leading-[0.88]) */}
-          <div className="relative mb-[36px] max-[767px]:mb-[46px] text-[#302c1a] text-[120px] max-[767px]:text-[28.8vw] leading-[0.88] tracking-[-0.002em] font-[family-name:var(--font-sidebar-title)] z-[2] w-full break-words">
-            <div className="sidebar-title-item block translate-y-10 opacity-0 w-full break-words">
-              <Link
-                href="/"
-                onClick={closeSidebar}
-                className="block w-full break-words hover:opacity-75 transition-opacity"
-              >
+          {/* a slow liquid glow of the palette in the corner */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-[120px] -right-[140px] h-[420px] w-[420px] rounded-full opacity-40 blur-[60px] animate-[spin_18s_linear_infinite]"
+            style={{ background: "conic-gradient(from 0deg, var(--pal-primary), var(--pal-secondary), var(--pal-card), var(--pal-primary))" }}
+          />
+
+          {/* Name and About */}
+          <div className="relative mb-[28px] text-[110px] max-[767px]:text-[26vw] leading-[0.86] tracking-[-0.002em] font-[family-name:var(--font-sidebar-title)] z-[2] w-full">
+            <div className="sidebar-title-item block translate-y-10 opacity-0">
+              <Link href="/" onClick={closeSidebar} className="group inline-flex items-baseline gap-3 transition-colors hover:text-[var(--pal-secondary)]">
                 VISHWAS
-              </Link>
-            </div>
-            <div className="sidebar-title-item block translate-y-10 opacity-0 mt-2 w-full break-words">
-              <Link
-                href="/about"
-                onClick={closeSidebar}
-                className="inline-block w-full break-words hover:opacity-75 transition-opacity"
-              >
-                ABOUT
+                {pathname === "/" && <span className="font-mono text-[10px] tracking-[0.25em] text-[var(--pal-secondary)] translate-y-[-0.6em]">● HERE</span>}
               </Link>
             </div>
           </div>
 
-          {/* Brutalist Command Matrix (Global Navigation Grid) */}
-          <div className="sidebar-title-item grid grid-cols-2 gap-3 mb-12 z-[2] relative translate-y-10 opacity-0 w-full">
-            {COMMAND_ROUTES.map((item) => (
-              <Link
-                key={item.id}
-                href={item.href}
-                onClick={closeSidebar}
-                className={`flex flex-col justify-between h-24 p-4 border border-black/10 bg-white/40 group cursor-pointer transition-colors duration-200 rounded-xl overflow-hidden ${item.hoverBg} ${item.span || ""}`}
-              >
-                {/* Top Row: Index number + subtle indicator on hover */}
-                <div className="flex items-center justify-between w-full">
-                  <span
-                    className={`font-mono text-[10px] uppercase tracking-widest text-current/50 transition-colors duration-200 ${item.hoverText}`}
-                  >
-                    {item.index}
-                  </span>
-                  <span
-                    className={`font-mono text-[11px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 ${item.hoverText}`}
-                  >
-                    ↗
-                  </span>
-                </div>
-
-                {/* Bottom: Route Name */}
-                <span
-                  className={`font-bold text-2xl uppercase tracking-wider text-[#302c1a] transition-colors duration-200 ${item.hoverText}`}
-                  style={{
-                    fontFamily:
-                      "var(--font-sidebar-title, var(--font-six-caps))",
-                  }}
-                >
-                  {item.label}
-                </span>
-              </Link>
-            ))}
+          {/* Sections: big rows that flood with colour from the cursor */}
+          <div className="sidebar-title-item relative z-[2] mb-[40px] translate-y-10 opacity-0 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] opacity-70">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--pal-secondary)]" /> Sections
           </div>
-
-          {/* Section Indicator: '・ WORKS' (Exact legacy typography math: 36px dot, 12px label) */}
-          <div className="sidebar-title-item relative mb-[36px] max-[767px]:mb-[34px] z-[2] translate-y-10 opacity-0 flex items-baseline gap-1 text-[#302c1a] w-full break-words">
-            <span className="text-[36px] max-[767px]:text-[28px] leading-[0.79] font-[family-name:var(--font-sidebar-body)] select-none flex-shrink-0">
-              ・
-            </span>
-            <span className="text-[12px] max-[767px]:text-[10px] font-bold tracking-[0.02em] leading-[1.04] uppercase font-[family-name:var(--font-sidebar-body)] break-words">
-              WORKS
-            </span>
-          </div>
-
-          {/* Works & Archive List (Exact legacy typography: 56px Six Caps title, 10px Helvetica desc) with dynamic break-words */}
-          <ul className="space-y-[20px] max-[767px]:space-y-[17px] w-full">
-            {PROJECTS.map((item) => (
-              <li key={item.slug} className="relative overflow-hidden w-full">
-                <div className="sidebar-item-wrapper translate-y-[180px] w-full">
+          <nav className="relative z-[2] -mt-[28px] mb-[44px] border-t border-white/15" aria-label="Sections">
+            {COMMAND_ROUTES.map((item) => {
+              const here = item.href === pathname;
+              return (
+                <div key={item.id} className="sidebar-title-item translate-y-10 opacity-0 border-b border-white/15">
                   <Link
-                    href={projectHref(item.slug)}
+                    href={item.href}
                     onClick={closeSidebar}
-                    className="flex items-center group cursor-pointer w-full hover:opacity-80 transition-opacity"
+                    onPointerEnter={floodFrom}
+                    className="group relative flex items-center gap-4 overflow-hidden px-2 py-3 max-[767px]:py-2.5"
                   >
-                    {/* Thumbnail: 180x180 with 14px border radius — the project's own motif */}
                     <span
-                      data-morph
-                      className="relative flex-shrink-0 w-[180px] h-[180px] mr-[20px] rounded-[14px] overflow-hidden max-[767px]:w-[28.67vw] max-[767px]:h-[28.67vw] max-[767px]:rounded-[4px]"
-                      style={{ backgroundColor: item.theme.bg }}
-                    >
-                      <span className="absolute inset-[6%] block group-hover:scale-105 transition-transform duration-500">
-                        <ProjectMotif kind={item.motif} theme={item.theme} still />
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[var(--pal-secondary)] [clip-path:circle(0px_at_var(--fx,0px)_var(--fy,50%))] group-hover:[clip-path:circle(140%_at_var(--fx,0px)_var(--fy,50%))] transition-[clip-path] duration-500 ease-[cubic-bezier(0.44,0.05,0.17,1)]"
+                    />
+                    <span className="relative font-mono text-[11px] tracking-[0.2em] opacity-60 transition-colors group-hover:text-[var(--pal-ink)] group-hover:opacity-100">{item.index}</span>
+                    <span className="relative flex-1 min-w-0">
+                      <span className="block text-[52px] max-[767px]:text-[12vw] leading-[0.9] uppercase transition-[transform,color] duration-500 ease-[cubic-bezier(0.44,0.05,0.17,1)] group-hover:translate-x-3 group-hover:text-[var(--pal-ink)]" style={{ fontFamily: "var(--font-sidebar-title, var(--font-six-caps))" }}>
+                        {item.label}
+                      </span>
+                      <span className="block max-h-0 overflow-hidden font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--pal-ink)] opacity-0 transition-all duration-500 group-hover:max-h-6 group-hover:opacity-80 group-hover:translate-x-3">
+                        {item.hint}
                       </span>
                     </span>
-
-                    {/* Metadata: dynamic break-words without rigid fixed widths or overflow */}
-                    <span className="flex-1 min-w-0 w-full flex flex-col items-center break-words">
-                      <span className="block w-full break-words text-[#302c1a] text-[56px] max-[767px]:text-[12.8vw] font-[family-name:var(--font-sidebar-title)] text-center leading-none mt-[-12px] mb-[16px] max-[767px]:mb-[10px] group-hover:opacity-70 transition-opacity uppercase">
-                        {item.name}
-                      </span>
-                      <span className="block w-full break-words text-[#302c1a] text-[10px] leading-[1.35] tracking-[0.02em] text-center font-[family-name:var(--font-sidebar-body)] uppercase">
-                        {item.tagline}
-                      </span>
-                      <span className="block w-full break-words text-[#302c1a]/70 text-[9px] font-mono leading-[1.3] tracking-[0.02em] text-center mt-[8px] max-[767px]:mt-[5px] uppercase">
-                        {item.stack.flatMap((g) => g.items).slice(0, 4).join(", ")}
-                      </span>
-                    </span>
+                    {here ? (
+                      <span className="relative font-mono text-[10px] tracking-[0.25em] text-[var(--pal-secondary)] group-hover:text-[var(--pal-ink)]">● HERE</span>
+                    ) : (
+                      <span className="relative text-[22px] leading-none transition-[transform,color] duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--pal-ink)]">↗</span>
+                    )}
                   </Link>
                 </div>
-              </li>
-            ))}
+              );
+            })}
+          </nav>
+
+          {/* Works */}
+          <div className="sidebar-title-item relative mb-[22px] z-[2] translate-y-10 opacity-0 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] opacity-70">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--pal-secondary)]" /> Works · {PROJECTS.length}
+          </div>
+          <ul className="relative z-[2] space-y-[14px] w-full">
+            {PROJECTS.map((item) => {
+              const here = pathname === projectHref(item.slug);
+              return (
+                <li key={item.slug} className="relative overflow-hidden w-full">
+                  <div className="sidebar-item-wrapper translate-y-[180px] w-full">
+                    <Link
+                      href={projectHref(item.slug)}
+                      onClick={closeSidebar}
+                      className="group relative flex items-center gap-[18px] w-full rounded-[18px] p-2 transition-colors duration-300 hover:bg-white/[0.06]"
+                    >
+                      <span
+                        data-morph
+                        className="relative flex-shrink-0 w-[132px] h-[132px] max-[767px]:w-[25vw] max-[767px]:h-[25vw] rounded-[14px] overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.44,0.05,0.17,1)] group-hover:-rotate-3 group-hover:scale-[1.04]"
+                        style={{ backgroundColor: item.theme.bg, boxShadow: `0 0 0 0 ${item.theme.accent}` }}
+                      >
+                        <span className="absolute inset-[6%] block">
+                          <ProjectMotif kind={item.motif} theme={item.theme} still />
+                        </span>
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="flex items-baseline gap-2 font-mono text-[10px] tracking-[0.2em] opacity-60">
+                          {item.index}
+                          {here && <span className="text-[var(--pal-secondary)] opacity-100">● HERE</span>}
+                        </span>
+                        <span
+                          className="block text-[46px] max-[767px]:text-[10.5vw] leading-[0.9] uppercase transition-colors duration-300 group-hover:[color:var(--acc)]"
+                          style={{ fontFamily: "var(--font-sidebar-title, var(--font-six-caps))", ["--acc" as string]: item.theme.accent }}
+                        >
+                          {item.name}
+                        </span>
+                        <span className="mt-1 block text-[10px] leading-[1.35] tracking-[0.02em] uppercase opacity-70 line-clamp-2">{item.category}</span>
+                        <span
+                          className="mt-2 block h-[2px] w-0 rounded-full transition-[width] duration-500 ease-[cubic-bezier(0.44,0.05,0.17,1)] group-hover:w-full"
+                          style={{ backgroundColor: item.theme.accent }}
+                        />
+                      </span>
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
+
+          {/* Footer: local time */}
+          <div className="sidebar-title-item relative z-[2] mt-[40px] translate-y-10 opacity-0 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4 font-mono text-[10px] uppercase tracking-[0.25em] opacity-70">
+            <span>India · <IstClock on={isSidebarOpen} /> IST</span>
+            <span>© Vishwas K</span>
+          </div>
         </div>
       </aside>
     </>
