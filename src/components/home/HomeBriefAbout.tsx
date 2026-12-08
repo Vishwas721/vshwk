@@ -131,8 +131,6 @@ function Marked({ text }: { text: string }) {
   );
 }
 
-/** Days since programming started (the summer of 2024, counted from 1 June) */
-const daysCoding = () => Math.floor((Date.now() - Date.UTC(2024, 5, 1)) / 86400000);
 
 export default function HomeBriefAbout() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -234,29 +232,21 @@ export default function HomeBriefAbout() {
       if (block) {
         const words = Array.from(block.querySelectorAll<HTMLElement>(".about-word"));
         const read = gsap.timeline({
-          scrollTrigger: { trigger: block, start: "top 72%", end: "bottom 38%", scrub: 0.6 },
+          scrollTrigger: { trigger: block, start: "top 88%", end: "center 52%", scrub: 0.5 },
         });
-        gsap.set(words, { opacity: 0.16 });
+        gsap.set(words, { opacity: 0.38 });
         words.forEach((w, i) => {
-          read.to(w, { opacity: 1, duration: 0.6, ease: "none" }, i * 0.18);
+          read.to(w, { opacity: 1, duration: 0.5, ease: "none" }, i * 0.12);
           const mark = w.closest<HTMLElement>(".about-mark");
           // the mark starts with its first word
           if (mark && mark.querySelector(".about-word") === w) {
             if (mark.dataset.mark === "hi") {
-              read.fromTo(mark.querySelector(".about-mark-svg"), { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 1.4, ease: "power2.out" }, i * 0.18);
+              read.fromTo(mark.querySelector(".about-mark-svg"), { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 1.4, ease: "power2.out" }, i * 0.12);
             } else {
-              read.to(mark.querySelector(".about-mark-line"), { strokeDashoffset: 0, duration: 1.4, ease: "power1.inOut" }, i * 0.18 + 0.2);
+              read.to(mark.querySelector(".about-mark-line"), { strokeDashoffset: 0, duration: 1.4, ease: "power1.inOut" }, i * 0.12 + 0.1);
             }
           }
         });
-      }
-
-      // 5. The label counts up to today's day number as the section arrives
-      const days = sectionRef.current?.querySelector<HTMLElement>(".about-days");
-      if (days) {
-        const n = { v: 0 };
-        const total = daysCoding();
-        tl.to(n, { v: total, duration: 1.8, ease: "power3.out", onUpdate: () => { days.textContent = `DAY ${Math.round(n.v)}`; } }, 0.3);
       }
 
       // ScrollTrigger refreshes itself (debounced) on resize; no manual refresh needed
@@ -321,7 +311,6 @@ export default function HomeBriefAbout() {
               <span className="block overflow-hidden mt-0.5">
                 <span className="about-read-text-wrap inline-block overflow-hidden">
                   <span className="about-read-text-block inline-block text-[12px] max-[1028px]:text-[10px] max-[767px]:text-[10px] tracking-[0.02em] leading-[1.04]">
-                    <span className="about-days">DAY ~0</span> OF WRITING CODE
                   </span>
                 </span>
               </span>
