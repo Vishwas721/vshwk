@@ -5,6 +5,8 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { EASE } from "@/lib/motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { PROJECTS, projectHref, type Project } from "@/data/projects";
+import { curtainNavigate } from "@/components/layout/PageCurtain";
 
 // Register ScrollTrigger client-side
 if (typeof window !== "undefined") {
@@ -229,244 +231,178 @@ const SKILLS_DATA: SkillCategory[] = [
   },
 ];
 
-export interface SkillsMatrixSectionProps extends React.HTMLAttributes<HTMLElement> {}
+/**
+ * Where each skill was actually used, read from the projects' own stack lists
+ * (src/data/projects.ts). Skills with no match are shown as studied, not shipped.
+ */
+const USED_IN: Record<string, RegExp> = {
+  "NODE.JS": /\bNode\b/,
+  "EXPRESS.JS": /Express/,
+  POSTGRESQL: /PostgreSQL/,
+  PYTHON: /Python|FastAPI/,
+  JAVASCRIPT: /React|Next\.js|Node|Vite|TypeScript/,
+  "LOCAL LLMS": /Ollama/,
+  FASTAPI: /FastAPI/,
+  RAG: /pgvector/,
+  LLMS: /Gemini|Llama|Ollama|GPT|Groq|Qwen/,
+  PGVECTOR: /pgvector/,
+  REACT: /React(?! Native)|Next\.js/,
+  "REACT NATIVE": /React Native|Expo/,
+  DOCKER: /Docker/,
+  POSTGIS: /PostGIS/,
+  NEO4J: /Neo4j/,
+  LANGGRAPH: /LangGraph/,
+  WEBSOCKETS: /WebSockets|Socket\.io/,
+};
+const evidence = (name: string): Project[] => {
+  const re = USED_IN[name];
+  return re ? PROJECTS.filter((p) => p.stack.some((g) => g.items.some((i) => re.test(i)))) : [];
+};
+
+/** Type size per tier: what I know best is set biggest */
+const TIER_SIZE = [
+  "text-[clamp(4.4rem,9.6vw,11.5rem)]",
+  "text-[clamp(3.8rem,7.4vw,8.8rem)]",
+  "text-[clamp(3.4rem,6.2vw,7.4rem)]",
+];
+
+export type SkillsMatrixSectionProps = React.HTMLAttributes<HTMLElement>;
+
+type Active = { tier: number; skill: SkillItem; left: number; top?: number; bottom?: number; flip: boolean };
 
 /**
- * SkillsMatrixSection
+ * SkillsMatrixSection — the skills as a wall of type, with receipts.
  *
- * 3-Tier Interactive Skills Matrix Section for /about
- *
- * Features:
- * - 3 Stacked Full-height (min-h-screen) Categories: Proficient, Familiar, Exposure
- * - Left sticky label pinning category metadata as right column scrolls
- * - CSS Grid of massive ultra-condensed typography (Six Caps)
- * - Majestic GSAP ScrollTrigger Background Color Crossfades:
- *   #F9F6F0 (Cream) -> #E6E6FA (Pale Lavender) -> #E0F4E8 (Soft Mint)
- * - Scattered Floating Visual Cards Hover Effect (legacy M-Trust style):
- *   Two physical glassmorphic cards abruptly scatter around cursor with -8deg and +10deg rotation
- *   and back.out(1.8) spring physics, strictly pointer-events-none.
+ * - Three tiers (proficient → familiar → exposure), each a full-height block
+ *   with a sticky label; the background crossfades cream → lavender → mint.
+ * - Every skill is one word, set biggest for the tier I know best, with a
+ *   count of the projects on this site that use it.
+ * - Pointing at (or tapping) a word lights it with a highlighter, dims the
+ *   rest and opens a card under it: what the skill is for, and the projects
+ *   it shipped in (straight from their stack lists), each a link.
+ * - Words rise into place the first time a tier scrolls in.
  */
-const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>(
-  (props, forwardedRef) => {
-    const containerRef = useRef<HTMLElement>(null);
-    const cat1Ref = useRef<HTMLDivElement>(null);
-    const cat2Ref = useRef<HTMLDivElement>(null);
-    const cat3Ref = useRef<HTMLDivElement>(null);
+const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>((props, forwardedRef) => {
+  const containerRef = useRef<HTMLElement>(null);
+  const cat1Ref = useRef<HTMLDivElement>(null);
+  const cat2Ref = useRef<HTMLDivElement>(null);
+  const cat3Ref = useRef<HTMLDivElement>(null);
+  const wallRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const leaveTimer = useRef<number | undefined>(undefined);
+  const [active, setActive] = useState<Active | null>(null);
 
-    // Floating scatter cards refs
-    const scatterWrapRef = useRef<HTMLDivElement>(null);
-    const card1Ref = useRef<HTMLDivElement>(null);
-    const card2Ref = useRef<HTMLDivElement>(null);
+  useImperativeHandle(forwardedRef, () => containerRef.current as HTMLElement);
 
-    const [activeSkill, setActiveSkill] = useState<SkillItem | null>(null);
+  // ─── Background crossfades + words rising in ───
+  useGSAP(
+    () => {
+      if (!containerRef.current || !cat2Ref.current || !cat3Ref.current) return;
+      gsap.set(containerRef.current, { backgroundColor: "#F9F6F0" });
+      gsap.fromTo(
+        containerRef.current,
+        { backgroundColor: "#F9F6F0" },
+        {
+          backgroundColor: "#E6E6FA",
+          ease: "none",
+          scrollTrigger: { trigger: cat2Ref.current, start: "top 80%", end: "top 20%", scrub: 0.8 },
+        }
+      );
+      gsap.fromTo(
+        containerRef.current,
+        { backgroundColor: "#E6E6FA" },
+        {
+          backgroundColor: "#E0F4E8",
+          ease: "none",
+          // Don't apply this start colour at load (it would override the cream)
+          immediateRender: false,
+          scrollTrigger: { trigger: cat3Ref.current, start: "top 80%", end: "top 20%", scrub: 0.8 },
+        }
+      );
 
-    // Sync forwardedRef
-    useImperativeHandle(forwardedRef, () => containerRef.current as HTMLElement);
+      // (An observer, not a ScrollTrigger: the page's pins above move these
+      // walls after they are measured)
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            io.unobserve(en.target);
+            gsap.to(en.target.querySelectorAll(".skill-rise"), {
+              yPercent: 0,
+              rotate: 0,
+              duration: 1.1,
+              ease: EASE,
+              stagger: 0.05,
+            });
+          });
+        },
+        { rootMargin: "0px 0px -18% 0px" }
+      );
+      wallRefs.current.forEach((wall) => {
+        if (!wall) return;
+        gsap.set(wall.querySelectorAll(".skill-rise"), { yPercent: 110, rotate: 4 });
+        io.observe(wall);
+      });
+      return () => io.disconnect();
+    },
+    { scope: containerRef }
+  );
 
-    // ─── Step 3: Majestic GSAP Color Crossfades ───
-    useGSAP(
-      () => {
-        if (!containerRef.current || !cat2Ref.current || !cat3Ref.current) return;
-
-        // Set initial background color (Cream)
-        gsap.set(containerRef.current, { backgroundColor: "#F9F6F0" });
-
-        // Category 1 -> Category 2 (#F9F6F0 -> #E6E6FA)
-        gsap.fromTo(
-          containerRef.current,
-          { backgroundColor: "#F9F6F0" },
-          {
-            backgroundColor: "#E6E6FA",
-            ease: "none",
-            scrollTrigger: {
-              trigger: cat2Ref.current,
-              start: "top 80%",
-              end: "top 20%",
-              scrub: 0.8,
-            },
-          }
-        );
-
-        // Category 2 -> Category 3 (#E6E6FA -> #E0F4E8)
-        gsap.fromTo(
-          containerRef.current,
-          { backgroundColor: "#E6E6FA" },
-          {
-            backgroundColor: "#E0F4E8",
-            ease: "none",
-            // Don't apply this tween's start colour at load: it would override
-            // the cream of the first category until its own range is reached
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: cat3Ref.current,
-              start: "top 80%",
-              end: "top 20%",
-              scrub: 0.8,
-            },
-          }
-        );
-      },
-      { scope: containerRef }
+  // ─── Lighting a word: the card opens under it, inside the wall ───
+  const open = (tier: number, skill: SkillItem, el: HTMLElement) => {
+    window.clearTimeout(leaveTimer.current);
+    const wall = wallRefs.current[tier];
+    if (!wall) return;
+    const w = wall.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const CARD = Math.min(320, w.width);
+    const left = Math.max(0, Math.min(r.left - w.left, w.width - CARD));
+    // Open upward when the word sits low on the screen
+    const flip = r.bottom + 260 > window.innerHeight && r.top > 300;
+    setActive(
+      flip
+        ? { tier, skill, left, bottom: w.bottom - r.top, flip }
+        : { tier, skill, left, top: r.bottom - w.top, flip }
     );
-
-    // ─── Step 4: Cursor Tracker for Scattered Floating Cards ───
-    useEffect(() => {
-      const scatterWrap = scatterWrapRef.current;
-      if (!scatterWrap) return;
-
-      const isPointerFine = window.matchMedia("(pointer: fine)").matches;
-      if (!isPointerFine) return;
-
-      const xTo = gsap.quickTo(scatterWrap, "x", { duration: 0.22, ease: EASE });
-      const yTo = gsap.quickTo(scatterWrap, "y", { duration: 0.22, ease: EASE });
-
-      const handleWindowMouseMove = (e: MouseEvent) => {
-        xTo(e.clientX);
-        yTo(e.clientY);
-      };
-
-      window.addEventListener("mousemove", handleWindowMouseMove);
-      return () => {
-        window.removeEventListener("mousemove", handleWindowMouseMove);
-      };
-    }, []);
-
-    // ─── Hover In / Out Handlers for Skill Items ───
-    const handleSkillEnter = (skill: SkillItem) => {
-      setActiveSkill(skill);
-
-      if (card1Ref.current && card2Ref.current) {
-        // Abrupt physical "thrown" card scatter effect (M-Trust style)
-        gsap.killTweensOf([card1Ref.current, card2Ref.current]);
-
-        // Card 1: Thrown to top-left (-8deg rotation)
-        gsap.fromTo(
-          card1Ref.current,
-          {
-            scale: 0.75,
-            opacity: 0,
-            rotation: -18,
-          },
-          {
-            scale: 1,
-            opacity: 1,
-            rotation: -7,
-            duration: 0.32,
-            ease: EASE,
-          }
-        );
-
-        // Card 2: Thrown to bottom-right (+10deg rotation with slight stagger)
-        gsap.fromTo(
-          card2Ref.current,
-          {
-            scale: 0.75,
-            opacity: 0,
-            rotation: 24,
-          },
-          {
-            scale: 1,
-            opacity: 1,
-            rotation: 11,
-            duration: 0.35,
-            delay: 0.04,
-            ease: EASE,
-          }
-        );
-      }
+  };
+  const closeSoon = () => {
+    window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = window.setTimeout(() => setActive(null), 160);
+  };
+  const hold = () => window.clearTimeout(leaveTimer.current);
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
+  // Touch: a tap anywhere outside the open word or its card closes it
+  useEffect(() => {
+    if (!active) return;
+    const wall = wallRefs.current[active.tier];
+    const onDown = (e: PointerEvent) => {
+      if (!wall?.contains(e.target as Node)) setActive(null);
     };
-
-    const handleSkillLeave = () => {
-      if (card1Ref.current && card2Ref.current) {
-        gsap.killTweensOf([card1Ref.current, card2Ref.current]);
-        gsap.to([card1Ref.current, card2Ref.current], {
-          scale: 0.8,
-          opacity: 0,
-          duration: 0.18,
-          ease: EASE,
-          onComplete: () => {
-            setActiveSkill(null);
-          },
-        });
-      } else {
-        setActiveSkill(null);
-      }
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setActive(null);
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
     };
+  }, [active]);
 
-    const categoryRefs = [cat1Ref, cat2Ref, cat3Ref];
+  const categoryRefs = [cat1Ref, cat2Ref, cat3Ref];
 
-    return (
-      <section
-        ref={containerRef}
-        id="skills-matrix"
-        {...props}
-        className={`relative w-full text-[#302c1a] select-none ${
-          props.className || ""
-        }`}
-        style={{ backgroundColor: "#F9F6F0" }}
-      >
-        {/* Anchor for #skills navigation */}
-        <div id="skills" className="absolute top-0 pointer-events-none" aria-hidden="true" />
+  return (
+    <section
+      ref={containerRef}
+      id="skills-matrix"
+      {...props}
+      className={`relative w-full text-[#302c1a] select-none ${props.className || ""}`}
+      style={{ backgroundColor: "#F9F6F0" }}
+    >
+      {/* Anchor for #skills navigation */}
+      <div id="skills" className="absolute top-0 pointer-events-none" aria-hidden="true" />
 
-        {/* ─── Step 4: Floating Scatter Cards Overlay (Cursor-Following, strictly pointer-events-none) ─── */}
-        <div
-          ref={scatterWrapRef}
-          className="pointer-events-none fixed top-0 left-0 z-50 hidden md:block will-change-transform"
-          style={{ transform: "translate(-50%, -50%)" }}
-        >
-          {activeSkill && (
-            <div className="pointer-events-none relative w-0 h-0 select-none">
-              {/* Card 1: Top-Left Primary Tech Badge (-7deg rotation) */}
-              <div
-                ref={card1Ref}
-                className="pointer-events-none absolute -top-28 -left-36 w-[200px] bg-white/90 backdrop-blur-md border border-[#302c1a]/15 rounded-[14px] p-4 shadow-[0_22px_45px_rgba(48,44,26,0.18)] text-[#302c1a] origin-bottom-right will-change-transform"
-                style={{ transform: "rotate(-7deg)" }}
-              >
-                <div className="flex items-center justify-between opacity-75">
-                  <span className="text-[9px] font-mono tracking-[0.18em] uppercase font-bold">
-                    {activeSkill.badge}
-                  </span>
-                  <span className="text-[12px] leading-none">・</span>
-                </div>
-                <h4
-                  className="mt-2 text-[38px] leading-[0.85] tracking-tight uppercase"
-                  style={{ fontFamily: "var(--font-six-caps)" }}
-                >
-                  {activeSkill.name}
-                </h4>
-                <div className="mt-2 pt-2 border-t border-[#302c1a]/10 flex justify-between items-center text-[10px] font-mono tracking-wider opacity-80 uppercase">
-                  <span>{activeSkill.tag}</span>
-                  <span className="font-bold">{activeSkill.watermark}</span>
-                </div>
-              </div>
-
-              {/* Card 2: Bottom-Right Secondary Focus Badge (+11deg rotation) */}
-              <div
-                ref={card2Ref}
-                className="pointer-events-none absolute -bottom-16 -right-32 w-[180px] bg-[#ffd955]/95 backdrop-blur-md border border-[#302c1a]/20 rounded-[12px] p-3.5 shadow-[0_18px_38px_rgba(48,44,26,0.14)] text-[#302c1a] origin-top-left will-change-transform"
-                style={{ transform: "rotate(11deg)" }}
-              >
-                <span className="block text-[9px] font-mono tracking-[0.15em] opacity-80 uppercase font-bold">
-                  FOCUS DOMAIN
-                </span>
-                <p className="mt-1 text-[11px] font-[helvetica,Arial,sans-serif] font-bold leading-tight uppercase">
-                  {activeSkill.highlight}
-                </p>
-                <div className="mt-2 text-right">
-                  <span
-                    className="block text-[42px] leading-[0.75] opacity-40 uppercase"
-                    style={{ fontFamily: "var(--font-six-caps)" }}
-                  >
-                    {activeSkill.watermark}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* ─── Step 1 & 2: 3 Full-Height Stacked Categories ─── */}
-        {SKILLS_DATA.map((cat, idx) => (
+      {SKILLS_DATA.map((cat, idx) => {
+        const shipped = cat.skills.filter((sk) => evidence(sk.name).length > 0).length;
+        return (
           <div
             key={cat.id}
             ref={categoryRefs[idx]}
@@ -486,55 +422,139 @@ const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>(
               <p className="mt-4 text-[13px] font-[helvetica,Arial,sans-serif] text-[#302c1a]/75 leading-[1.6] max-w-[240px]">
                 {cat.description}
               </p>
-              <div className="mt-8 hidden lg:block">
+              <div className="mt-8 flex flex-wrap gap-2">
                 <span className="inline-block px-3 py-1 rounded-full border border-[#302c1a]/20 text-[10px] font-mono tracking-[0.15em] uppercase text-[#302c1a]/70">
-                  {`${cat.skills.length} TECHNOLOGIES`}
+                  {`${cat.skills.length} technologies`}
+                </span>
+                <span className="inline-block px-3 py-1 rounded-full bg-[#302c1a] text-[10px] font-mono tracking-[0.15em] uppercase text-[#f0efeb]">
+                  {`${shipped} shipped in projects`}
                 </span>
               </div>
+              <p className="mt-6 hidden lg:block text-[10px] font-mono tracking-[0.18em] uppercase text-[#302c1a]/45">
+                Point at a word for the receipts
+              </p>
             </div>
 
-            {/* ─── Right Column (The Matrix Grid) ─── */}
-            <div className="flex-1 w-full max-w-[1100px] pr-4 sm:pr-12 md:pr-20 lg:pr-28">
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
-                {cat.skills.map((skill, sIdx) => (
-                  <div
-                    key={sIdx}
-                    className="group relative cursor-pointer select-none py-5 border-b border-[#302c1a]/15 hover:border-[#302c1a]/70 transition-all duration-300"
-                    onMouseEnter={() => handleSkillEnter(skill)}
-                    onMouseLeave={handleSkillLeave}
-                  >
-                    {/* Index & Tag */}
-                    <div className="flex items-center justify-between text-[10px] font-mono tracking-[0.15em] uppercase text-[#302c1a]/50 group-hover:text-[#302c1a]/90 transition-colors mb-2">
-                      <span>{`0${sIdx + 1}`}</span>
-                      <span>{skill.tag}</span>
-                    </div>
+            {/* ─── Right Column: the wall of words ─── */}
+            <div
+              ref={(el) => {
+                wallRefs.current[idx] = el;
+              }}
+              className="relative flex-1 w-full max-w-[1100px] pr-4 sm:pr-12 md:pr-20 lg:pr-28"
+              onPointerLeave={(e) => e.pointerType === "mouse" && closeSoon()}
+            >
+              <ul className="flex flex-wrap items-end gap-x-6 sm:gap-x-9 gap-y-2">
+                {cat.skills.map((skill, sIdx) => {
+                  const used = evidence(skill.name).length;
+                  const on = active?.tier === idx && active.skill.name === skill.name;
+                  const dim = active?.tier === idx && !on;
+                  return (
+                    <li key={skill.name} className="overflow-hidden pt-[0.08em]">
+                      <button
+                        type="button"
+                        aria-expanded={on}
+                        onPointerEnter={(e) => e.pointerType === "mouse" && open(idx, skill, e.currentTarget)}
+                        onFocus={(e) => e.currentTarget.matches(":focus-visible") && open(idx, skill, e.currentTarget)}
+                        onClick={(e) => (on ? setActive(null) : open(idx, skill, e.currentTarget))}
+                        className="skill-rise group relative flex items-start gap-1 text-left transition-opacity duration-300"
+                        style={{ opacity: dim ? 0.18 : 1 }}
+                      >
+                        {/* highlighter band behind the lit word */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-[-0.12em] right-[-0.12em] bottom-[0.06em] h-[0.42em] bg-[var(--pal-secondary)] origin-left transition-transform duration-500"
+                          style={{ transform: `scaleX(${on ? 1 : 0})`, transitionTimingFunction: "cubic-bezier(0.44,0.05,0.17,1)" }}
+                        />
+                        <span
+                          className={`relative ${TIER_SIZE[idx]} leading-[0.84] tracking-[0.01em] uppercase text-[#302c1a]`}
+                          style={{ fontFamily: "var(--font-six-caps)" }}
+                        >
+                          {skill.name}
+                        </span>
+                        <span className="relative mt-[0.4em] font-mono text-[10px] sm:text-[11px] tracking-[0.1em] text-[#302c1a]/60">
+                          {used ? `×${used}` : `0${sIdx + 1}`}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
 
-                    {/* Ultra-Condensed Skill Title in Six Caps */}
-                    <h3
-                      className="text-[clamp(3.5rem,5.5vw,5.8rem)] leading-[0.84] tracking-[0.01em] uppercase text-[#302c1a] group-hover:translate-x-1.5 transition-transform duration-200"
-                      style={{ fontFamily: "var(--font-six-caps)" }}
-                    >
-                      {skill.name}
-                    </h3>
-
-                    {/* Bottom Status Dot & Highlight */}
-                    <div className="flex items-center gap-2 mt-3 text-[11px] font-mono tracking-wider text-[#302c1a]/65 group-hover:text-[#302c1a] transition-colors">
-                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#302c1a]/40 group-hover:bg-[#302c1a] transition-colors" />
-                      <span className="text-[10px] uppercase font-medium truncate">
-                        {skill.highlight}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {/* ─── The receipt card ─── */}
+              {active?.tier === idx && (
+                <SkillCard key={active.skill.name} active={active} onEnter={hold} onLeave={closeSoon} />
+              )}
             </div>
           </div>
-        ))}
-      </section>
-    );
-  }
-);
+        );
+      })}
+    </section>
+  );
+});
 
 SkillsMatrixSection.displayName = "SkillsMatrixSection";
+
+function SkillCard({ active, onEnter, onLeave }: { active: Active; onEnter: () => void; onLeave: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const used = evidence(active.skill.name);
+  useGSAP(() => {
+    gsap.fromTo(
+      ref.current,
+      { opacity: 0, y: active.flip ? 14 : -14, rotate: active.flip ? 2 : -2, scale: 0.94 },
+      { opacity: 1, y: 0, rotate: 0, scale: 1, duration: 0.45, ease: EASE }
+    );
+  });
+  return (
+    <div
+      ref={ref}
+      onPointerEnter={onEnter}
+      onPointerLeave={(e) => e.pointerType === "mouse" && onLeave()}
+      className="absolute z-30 w-[min(320px,100%)] rounded-[14px] bg-[#302c1a] text-[#f0efeb] p-5 shadow-[0_24px_60px_rgba(48,44,26,0.28)]"
+      style={{
+        left: active.left,
+        top: active.top,
+        bottom: active.bottom,
+        margin: active.flip ? "0 0 10px" : "10px 0 0",
+        transformOrigin: active.flip ? "bottom left" : "top left",
+      }}
+    >
+      <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.18em] uppercase text-[#f0efeb]/60">
+        <span>{active.skill.badge}</span>
+        <span>{active.skill.tag}</span>
+      </div>
+      <p className="mt-2 text-[13px] font-bold uppercase leading-snug tracking-tight">{active.skill.highlight}</p>
+      <div className="my-3 border-t border-dashed border-[#f0efeb]/25" />
+      {used.length ? (
+        <>
+          <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#f0efeb]/60">
+            {`Shipped in ${used.length} project${used.length > 1 ? "s" : ""}`}
+          </span>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {used.map((p) => (
+              <li key={p.slug}>
+                <a
+                  href={projectHref(p.slug)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    curtainNavigate(projectHref(p.slug), e.currentTarget);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#f0efeb]/25 px-2.5 py-1 text-[11px] font-mono uppercase tracking-[0.08em] transition-colors hover:border-transparent hover:bg-[var(--acc)] hover:text-[var(--abg)]"
+                  style={{ "--acc": p.theme.accent, "--abg": p.theme.bg } as React.CSSProperties}
+                >
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: p.theme.accent }} />
+                  {p.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#f0efeb]/60">
+          Studied and practised — not in a project on this site yet
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default SkillsMatrixSection;
