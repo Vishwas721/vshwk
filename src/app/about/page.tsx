@@ -13,6 +13,7 @@ import EventsHackathonsSection from "@/components/about/EventsHackathonsSection"
 import CertificatesSection from "@/components/about/CertificatesSection";
 import LiquidLayer from "@/components/liquid/LiquidLayer";
 import KineticText from "@/components/dom/KineticText";
+import OrbitStory from "@/components/about/orbit/OrbitStory";
 import { useUIStore } from "@/store/useUIStore";
 
 // Register ScrollTrigger client-side
@@ -338,6 +339,13 @@ export default function AboutPage() {
                 </div>
               </div>
             </div>
+
+            {/* ─── "One seed": the 3D story that plays as the page lands ─── */}
+            <OrbitStory
+              className="relative mt-10 h-[140vw] w-full md:static md:mt-0 md:h-auto"
+              stageClassName="absolute inset-x-0 top-0 bottom-[170px] md:inset-0 md:bottom-0 md:-z-10"
+              captionClassName="absolute bottom-0 left-0 md:left-auto md:right-[150px] md:top-[calc(100vh-230px)] md:bottom-auto"
+            />
           </section>
         </div>
 
