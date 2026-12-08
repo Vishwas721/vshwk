@@ -261,9 +261,9 @@ const evidence = (name: string): Project[] => {
 
 /** Type size per tier: what I know best is set biggest */
 const TIER_SIZE = [
-  "text-[clamp(4.4rem,9.6vw,11.5rem)]",
-  "text-[clamp(3.8rem,7.4vw,8.8rem)]",
-  "text-[clamp(3.4rem,6.2vw,7.4rem)]",
+  "text-[clamp(3.6rem,6.4vw,7.6rem)]",
+  "text-[clamp(3.1rem,5vw,6rem)]",
+  "text-[clamp(2.8rem,4.2vw,5rem)]",
 ];
 
 export type SkillsMatrixSectionProps = React.HTMLAttributes<HTMLElement>;
@@ -443,7 +443,7 @@ const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>((p
               className="relative flex-1 w-full max-w-[1100px] pr-4 sm:pr-12 md:pr-20 lg:pr-28"
               onPointerLeave={(e) => e.pointerType === "mouse" && closeSoon()}
             >
-              <ul className="flex flex-wrap items-end gap-x-6 sm:gap-x-9 gap-y-2">
+              <ul className="flex flex-wrap items-start gap-x-10 sm:gap-x-16 lg:gap-x-20 gap-y-8 sm:gap-y-12">
                 {cat.skills.map((skill, sIdx) => {
                   const used = evidence(skill.name).length;
                   const on = active?.tier === idx && active.skill.name === skill.name;
@@ -456,23 +456,26 @@ const SkillsMatrixSection = forwardRef<HTMLElement, SkillsMatrixSectionProps>((p
                         onPointerEnter={(e) => e.pointerType === "mouse" && open(idx, skill, e.currentTarget)}
                         onFocus={(e) => e.currentTarget.matches(":focus-visible") && open(idx, skill, e.currentTarget)}
                         onClick={(e) => (on ? setActive(null) : open(idx, skill, e.currentTarget))}
-                        className="skill-rise group relative flex items-start gap-1 text-left transition-opacity duration-300"
+                        className="skill-rise group relative flex flex-col items-start text-left transition-opacity duration-300"
                         style={{ opacity: dim ? 0.18 : 1 }}
                       >
-                        {/* highlighter band behind the lit word */}
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-[-0.12em] right-[-0.12em] bottom-[0.06em] h-[0.42em] bg-[var(--pal-secondary)] origin-left transition-transform duration-500"
-                          style={{ transform: `scaleX(${on ? 1 : 0})`, transitionTimingFunction: "cubic-bezier(0.44,0.05,0.17,1)" }}
-                        />
                         <span
                           className={`relative ${TIER_SIZE[idx]} leading-[0.84] tracking-[0.01em] uppercase text-[#302c1a]`}
                           style={{ fontFamily: "var(--font-six-caps)" }}
                         >
-                          {skill.name}
+                          {/* highlighter band behind the lit word */}
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-[-0.12em] right-[-0.12em] bottom-[0.04em] h-[0.42em] bg-[var(--pal-secondary)] origin-left transition-transform duration-500"
+                            style={{ transform: `scaleX(${on ? 1 : 0})`, transitionTimingFunction: "cubic-bezier(0.44,0.05,0.17,1)" }}
+                          />
+                          <span className="relative">{skill.name}</span>
                         </span>
-                        <span className="relative mt-[0.4em] font-mono text-[10px] sm:text-[11px] tracking-[0.1em] text-[#302c1a]/60">
-                          {used ? `×${used}` : `0${sIdx + 1}`}
+                        {/* a quiet caption under the word: index and how many projects use it */}
+                        <span className="mt-2 flex items-center gap-2 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-[#302c1a]/50">
+                          <span>{`0${sIdx + 1}`}</span>
+                          <span className="h-px w-4 bg-[#302c1a]/30" />
+                          <span>{used ? `${used} project${used > 1 ? "s" : ""}` : "studied"}</span>
                         </span>
                       </button>
                     </li>
