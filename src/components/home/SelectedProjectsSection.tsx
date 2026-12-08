@@ -2,194 +2,21 @@
 
 import React, { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from "react";
 import { createPortal } from "react-dom";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useLenis } from "lenis/react";
 import { getProject, projectHref } from "@/data/projects";
 import { motion, AnimatePresence } from "framer-motion";
 import gsap from "gsap";
-import { EASE, EASE_BEZIER } from "@/lib/motion";
-import { LiquidClip, growingCircle } from "@/lib/liquid/LiquidClip";
+import { EASE_BEZIER } from "@/lib/motion";
+import { LiquidClip } from "@/lib/liquid/LiquidClip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import KineticText from "@/components/dom/KineticText";
+import { CHAPTERS, FLOODS, STOPS, chapterT, locate, smooth, type StoryState } from "./selected/story";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
-}
-
-export interface SelectedProjectItem {
-  id: string;
-  index: string;
-  title: string;
-  tagline: string;
-  description: string;
-  stack: string[];
-  bg: string;
-  zIndexClass: string;
-}
-
-export const SELECTED_PROJECTS: SelectedProjectItem[] = [
-  {
-    id: "summaid",
-    index: "01 / 03",
-    title: "SUMMAID",
-    tagline: "AI CLINICAL INTELLIGENCE PLATFORM",
-    description:
-      "Longitudinal medical report summarization engine utilizing RAG architecture.",
-    stack: ["FASTAPI", "PGVECTOR", "LOCAL LLMS", "REACT"],
-    bg: "#E3EAF4", // Ice Blue
-    zIndexClass: "z-10",
-  },
-  {
-    id: "krama",
-    index: "02 / 03",
-    title: "KRAMA",
-    tagline: "VERIFIED UI TUTORIAL ENGINE",
-    description:
-      "An agent that does a task in a real browser, proves every step and turns it into a tutorial.",
-    stack: ["PLAYWRIGHT", "FASTAPI", "GEMINI", "POSTGRES", "REMOTION"],
-    bg: "#ECE6FF", // Lavender
-    zIndexClass: "z-20",
-  },
-  {
-    id: "nagarikone",
-    index: "03 / 03",
-    title: "NAGARIKONE",
-    tagline: "DECENTRALIZED CIVIC GOVERNANCE",
-    description:
-      "Civic issue reporting platform engineered with 50-meter geospatial duplicate detection.",
-    stack: ["PERN STACK", "REACT NATIVE", "POSTGIS", "GEMINI API"],
-    bg: "#F9EAE1", // Peach Orange
-    zIndexClass: "z-30",
-  },
-];
-
-const STACK_CARD_COLORS = [
-  "#F5B041", // Mustard Yellow
-  "#A9DFBF", // Soft Green
-  "#AED6F1", // Light Blue
-  "#F5CBA7", // Peach
-  "#D7BDE2", // Soft Lavender
-  "#F9E79F", // Warm Cream
-];
-
-interface TactileStackDrawerProps {
-  stack: string[];
-  slug: string;
-  onOpenCaseFile: (slug: string) => void;
-}
-
-/**
- * TactileStackDrawer
- *
- * Premium physical card deck matching the reference:
- * - Solid vibrant backgrounds (#F5B041, #A9DFBF, #AED6F1, #F5CBA7) with solid black typography.
- * - w-48 h-64 rounded-2xl p-5 shadow-xl relative overflow-hidden.
- * - Top element: small dot + '• STACK' tracked-out label.
- * - Middle element: bold clean sans-serif tool name.
- * - Bottom element: massive ultra-condensed watermark (-bottom-4 -left-2 text-6xl text-black/10).
- * - Staggered slide-up cascade (initial y: 100, opacity: 0 -> animate y: 0, opacity: 1).
- * - Positioned beside/above toggle button so it does not overlap project description.
- * - Mechanical hover state: whileHover={{ y: -10, scale: 1.02, zIndex: 50 }}.
- */
-function TactileStackDrawer({ stack, slug, onOpenCaseFile }: TactileStackDrawerProps) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <div className="relative mt-4 pt-3 border-t border-[#2d2a26]/15 pointer-events-auto">
-      {/* Interactive Staggered Physical Cards Deck (Framer Motion) */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute bottom-full left-0 mb-4 md:mb-0 md:bottom-0 md:left-full md:ml-8 flex flex-wrap md:flex-nowrap gap-2 md:gap-0 w-[min(342px,calc(100vw-3rem))] md:w-auto items-end z-40 pointer-events-auto"
-          >
-            {stack.map((tool, idx) => (
-              <motion.div
-                key={tool}
-                initial={{ y: 100, opacity: 0 }}
-                animate={{
-                  y: 0,
-                  opacity: 1,
-                  transition: {
-                    delay: idx * 0.08,
-                    duration: 0.35,
-                    ease: EASE_BEZIER,
-                  },
-                }}
-                exit={{
-                  y: 50,
-                  opacity: 0,
-                  transition: { duration: 0.2, ease: EASE_BEZIER },
-                }}
-                whileHover={{ y: -10, scale: 1.02, zIndex: 50 }}
-                className={`w-[calc(33.333%-0.34rem)] md:w-48 h-32 md:h-64 rounded-xl md:rounded-2xl p-3 md:p-5 flex flex-col justify-between relative overflow-hidden shadow-xl border border-black/10 cursor-pointer select-none text-black shrink-0 ${
-                  idx > 0 ? "md:-ml-24" : ""
-                }`}
-                style={{
-                  backgroundColor:
-                    STACK_CARD_COLORS[idx % STACK_CARD_COLORS.length],
-                  zIndex: idx + 1,
-                }}
-              >
-                {/* Top Elements: Dot & STACK label */}
-                <div className="flex items-center gap-1.5 text-[9px] md:text-[11px] font-mono tracking-[0.2em] uppercase font-bold text-black select-none z-10">
-                  <span className="text-xs leading-none">•</span>
-                  <span>STACK</span>
-                </div>
-
-                {/* Middle Element: Tool Name Primary Title */}
-                <div className="my-auto z-10">
-                  <h4 className="text-sm md:text-2xl font-black font-sans tracking-tight text-black leading-tight uppercase break-words">
-                    {tool}
-                  </h4>
-                </div>
-
-                {/* Bottom Element: Massive Ultra-Condensed Watermark */}
-                <span
-                  className="absolute -bottom-4 -left-2 text-6xl font-custom-condensed text-black/10 leading-none select-none pointer-events-none uppercase tracking-tighter whitespace-nowrap"
-                  style={{
-                    fontFamily:
-                      "var(--font-custom-condensed, var(--font-six-caps))",
-                  }}
-                >
-                  {tool}
-                </span>
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {/* Trigger Button */}
-        <button
-          type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
-          className="rounded-full border border-current px-4 py-1.5 uppercase text-xs tracking-widest hover:bg-black hover:text-white transition-colors font-mono cursor-pointer pointer-events-auto text-[#2d2a26]"
-        >
-          {isOpen ? "[ - CLOSE STACK ]" : "[ + EXPLORE STACK ]"}
-        </button>
-        <button
-          type="button"
-          onClick={() => onOpenCaseFile(slug)}
-          className="rounded-full border border-current px-4 py-1.5 uppercase text-xs tracking-widest hover:bg-black hover:text-white transition-colors font-mono cursor-pointer pointer-events-auto text-[#2d2a26]"
-        >
-          CASE FILE +
-        </button>
-        <Link
-          href={projectHref(slug)}
-          data-morph
-          data-morph-color="#2d2a26"
-          className="rounded-full bg-[#2d2a26] border border-[#2d2a26] px-4 py-1.5 uppercase text-xs tracking-widest text-white hover:bg-transparent hover:text-[#2d2a26] transition-colors font-mono pointer-events-auto"
-        >
-          VIEW CASE STUDY →
-        </Link>
-      </div>
-    </div>
-  );
 }
 
 export interface ProjectHUDData {
@@ -230,50 +57,6 @@ export const PROJECT_HUD_DATA: Record<string, ProjectHUDData> = {
     bgHex: "#EA580C",
   },
 };
-
-interface ProjectTitleProps {
-  title: string;
-  slug: string;
-  titleRef: (el: HTMLHeadingElement | null) => void;
-  onOpen: (slug: string) => void;
-}
-
-/**
- * ProjectTitle
- *
- * The giant masked title (GSAP slide-up reveal untouched). It used to pop a
- * data HUD on mouseenter, but inside this pinned, scrubbing section the title
- * slides under a resting cursor while scrolling, so the HUD fired and vanished
- * on its own. Now hover only shows a CSS hint, and a click opens the
- * CaseFileDrawer (scroll paused while it's open).
- */
-function ProjectTitle({ title, slug, titleRef, onOpen }: ProjectTitleProps) {
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(slug)}
-      className="group relative flex flex-col items-center justify-center pointer-events-auto cursor-pointer bg-transparent border-none outline-none focus-visible:ring-2 focus-visible:ring-[#2d2a26]/40 rounded-xl"
-      aria-label={`Open ${title} case file`}
-    >
-      {/* Masked Title Container for GSAP Scroll Reveal */}
-      <span className="overflow-hidden py-4 flex items-center justify-center">
-        <h2
-          ref={titleRef}
-          className="project-title text-[24vw] md:text-[clamp(4.5rem,15vw,22rem)] leading-[0.8] uppercase font-custom-condensed text-[#2d2a26] tracking-[-0.01em] select-none text-center will-change-transform whitespace-nowrap"
-          style={{
-            fontFamily: "var(--font-custom-condensed, var(--font-six-caps))",
-          }}
-        >
-          {title}
-        </h2>
-      </span>
-      {/* Hover / focus hint: pure CSS, no state, so scrolling can't trigger it into view */}
-      <span className="mt-1 inline-flex items-center gap-2 rounded-full border border-[#2d2a26]/30 px-4 py-1.5 font-mono text-[10px] md:text-[11px] tracking-[0.25em] uppercase text-[#2d2a26] opacity-0 translate-y-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0">
-        OPEN CASE FILE <span aria-hidden="true">+</span>
-      </span>
-    </button>
-  );
-}
 
 interface CaseFileDrawerProps {
   slug: string | null;
@@ -416,522 +199,395 @@ function CaseFileDrawer({ slug, onClose }: CaseFileDrawerProps) {
   );
 }
 
-export interface SelectedProjectsSectionProps
-  extends React.HTMLAttributes<HTMLElement> {}
+export type SelectedProjectsSectionProps = React.HTMLAttributes<HTMLElement>;
+
+const TurntableScene = dynamic(() => import("./selected/TurntableScene"), { ssr: false });
+
+const PIN_LENGTH = 10; // screens of scroll the story takes
+const NAMES_X = 18; // how far (vw) the giant names drift across a chapter
+
+// Liquid floods grow from where the front machine stands
+const floodFrom = (p: number, w: number, h: number) => {
+  const mobile = w < 768;
+  const cx = w * (mobile ? 0.5 : 0.72);
+  const cy = h * (mobile ? 0.3 : 0.55);
+  const far = Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy));
+  const r = p * (far + 120);
+  return { cx, cy, rx: r, ry: r };
+};
+
+const OUTRO_BG = "#f0efeb";
+const OUTRO_INK = "#2d2a26";
+
+function Mask({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
+  return (
+    <span className={`block overflow-hidden ${className}`}>
+      <motion.span
+        className="block"
+        initial={{ y: "105%", rotate: 2 }}
+        animate={{ y: "0%", rotate: 0, transition: { duration: 0.8, delay, ease: EASE_BEZIER } }}
+        exit={{ y: "-60%", opacity: 0, transition: { duration: 0.25, ease: [0.7, 0, 0.84, 0] } }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
 
 /**
- * SelectedProjectsSection
+ * SelectedProjectsSection — "the table turns".
  *
- * Implements:
- * 1. Pinned Base Layer: the about-intro background (palette primary).
- * 2. Unified Expanding Circular Bubble Wipes (clipPath circle(150% at 50% 50%)):
- *    - Blue About -> SummAID (Ice Blue #E3EAF4)
- *    - SummAID -> Krama (Lavender #ECE6FF)
- *    - Krama -> NagarikOne (Peach Orange #F9EAE1)
- * 3. Consistent Text Overlap (-=0.35) with masked typography slide-up reveals.
- * 4. Final Exit Wipe into Marquee Section (#F0EFEB Beige) untouched.
+ * A pinned, scroll-scrubbed 3D story. Three machines (one per project) sit
+ * on a turntable; each chapter plays problem → machine → proof, the table
+ * turns between chapters while the page floods with the next project's
+ * colour, and the scroll settles beat by beat. The words live in the DOM
+ * (readable, selectable, accessible); the 3D only illustrates them.
  */
-const SelectedProjectsSection = forwardRef<
-  HTMLElement,
-  SelectedProjectsSectionProps
->((props, forwardedRef) => {
+const SelectedProjectsSection = forwardRef<HTMLElement, SelectedProjectsSectionProps>((props, forwardedRef) => {
   const containerRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const floodRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const nameRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const barRef = useRef<HTMLSpanElement>(null);
   const lenis = useLenis();
   const lenisRef = useRef(lenis);
   useEffect(() => {
     lenisRef.current = lenis;
   }, [lenis]);
 
-  // Master pinned wrapper ref
-  const masterWrapperRef = useRef<HTMLDivElement>(null);
-
-  // Project cards refs
-  const p1Ref = useRef<HTMLDivElement>(null);
-  const p2Ref = useRef<HTMLDivElement>(null);
-  const p3Ref = useRef<HTMLDivElement>(null);
-
-  // Typography & meta refs
-  const titleRefs = useRef<(HTMLHeadingElement | null)[]>([]);
-  const metaTopRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const metaBottomRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  // Exit wipe ref
-  const exitWipeRef = useRef<HTMLDivElement>(null);
-
-  // Which project's case file drawer is open
+  // Mutated every frame by the ticker and read by the 3D scene; never rendered
+  const [story] = useState<StoryState>(() => ({ p: 0, target: 0, mouseX: 0, mouseY: 0, mobile: false }));
+  const [where, setWhere] = useState({ chapter: -1, beat: 0 });
+  const [active, setActive] = useState(false);
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const closeDrawer = useCallback(() => setOpenSlug(null), []);
 
   useImperativeHandle(forwardedRef, () => containerRef.current as HTMLElement);
 
+  // Only render the 3D while the section is anywhere near the screen
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { rootMargin: "50% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   useGSAP(
     () => {
-      const container = containerRef.current;
-      if (!container) return;
+      const pin = pinRef.current;
+      if (!pin) return;
+      const clips = floodRefs.current.map((el, i) =>
+        el ? new LiquidClip(el, { shape: floodFrom, amp: 55, surge: 90, seed: 0.9 + i * 1.7 }) : null
+      );
 
-      const masterWrapper = masterWrapperRef.current;
-      const p1 = p1Ref.current;
-      const p2 = p2Ref.current;
-      const p3 = p3Ref.current;
-      const exitWipe = exitWipeRef.current;
-      const clips: LiquidClip[] = [];
-      const cleanups: (() => void)[] = [];
+      const st = ScrollTrigger.create({
+        trigger: pin,
+        start: "top top",
+        end: `+=${PIN_LENGTH * 100}%`,
+        pin: true,
+        pinSpacing: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          story.target = self.progress;
+        },
+      });
 
-      // ─── Master Continuous Timeline with Unified Bubble Wipes ───
-      // Intro title rises in as the pinned section scrolls into view
-      if (masterWrapper) {
-        gsap.from(masterWrapper.querySelectorAll(".sp-intro-line"), {
-          yPercent: 110,
-          ease: "none",
-          stagger: 0.08,
-          scrollTrigger: { trigger: masterWrapper, start: "top 85%", end: "top 15%", scrub: 0.8 },
+      let mx = 0;
+      let my = 0;
+      const onPointer = (e: PointerEvent) => {
+        mx = (e.clientX / window.innerWidth) * 2 - 1;
+        my = (e.clientY / window.innerHeight) * 2 - 1;
+      };
+      window.addEventListener("pointermove", onPointer, { passive: true });
+
+      let last = "";
+      const tick = () => {
+        // a touch of extra easing on top of Lenis, so the 3D glides
+        story.p += (story.target - story.p) * 0.16;
+        if (Math.abs(story.target - story.p) < 1e-5) story.p = story.target;
+        story.mouseX += (mx - story.mouseX) * 0.05;
+        story.mouseY += (my - story.mouseY) * 0.05;
+        const p = story.p;
+        FLOODS.forEach(([a, b], i) => {
+          const c = clips[i];
+          if (c) {
+            const v = smooth(a, b, p);
+            if (Math.abs(c.progress - v) > 1e-4) c.progress = v;
+          }
         });
-      }
-
-      if (masterWrapper && p1 && p2 && p3 && exitWipe) {
-        // Each layer is revealed by a liquid circle growing from the centre
-        const [w1, w2, w3, wExit] = [p1, p2, p3, exitWipe].map(
-          (el, i) => new LiquidClip(el, { shape: growingCircle, amp: 55, surge: 80, seed: i * 1.9 })
-        );
-        clips.push(w1, w2, w3, wExit);
-
-        // Initialize titles & metadata
-        [0, 1, 2].forEach((idx) => {
-          const titleEl = titleRefs.current[idx];
-          const metaTopEl = metaTopRefs.current[idx];
-          const metaBottomEl = metaBottomRefs.current[idx];
-
-          if (titleEl) gsap.set(titleEl, { y: "100%", rotate: 3, transformOrigin: "0% 100%", force3D: true });
-          if (metaTopEl) gsap.set(metaTopEl, { opacity: 0, y: -10, force3D: true });
-          if (metaBottomEl) gsap.set(metaBottomEl, { opacity: 0, y: 15, force3D: true });
+        nameRefs.current.forEach((el, k) => {
+          if (el) el.style.transform = `translate3d(${(1.5 - chapterT(p, k)) * NAMES_X}vw,0,0)`;
         });
+        const at = locate(p);
+        if (barRef.current) barRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, at.within)).toFixed(3)})`;
+        const key = `${at.chapter}:${at.beat}`;
+        if (key !== last) {
+          last = key;
+          setWhere({ chapter: at.chapter, beat: at.beat });
+        }
+      };
+      gsap.ticker.add(tick);
 
-        // Master Timeline pinned with virtual scroll track (+=450%) for buttery smooth pacing
-        const masterTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: masterWrapper,
-            start: "top top",
-            end: "+=450%",
-            pin: true,
-            pinSpacing: true,
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          },
+      // ─── Settling: once the scroll rests, glide to the next beat in the
+      // direction of travel (through Lenis, so trackpads never fight it) ───
+      let dir = 1;
+      let lastY = window.scrollY;
+      let idle = 0;
+      const settle = () => {
+        const l = lenisRef.current;
+        if (!l || l.isStopped || document.documentElement.dataset.curtain) return;
+        const y = window.scrollY;
+        const stops = STOPS.map((s) => st.start + s * (st.end - st.start));
+        if (y <= stops[0] + 1 || y >= stops[stops.length - 1] - 1) return;
+        let i = 0;
+        while (i < stops.length - 2 && y > stops[i + 1]) i++;
+        const a = stops[i];
+        const b = stops[i + 1];
+        const f = (y - a) / (b - a);
+        const target = dir > 0 ? (f > 0.1 ? b : a) : f < 0.9 ? a : b;
+        if (Math.abs(target - y) < 2) return;
+        l.scrollTo(target, {
+          duration: 0.6 + 0.5 * Math.min(1, Math.abs(target - y) / (b - a)),
+          easing: (t: number) => 1 - Math.pow(1 - t, 3),
         });
-        masterTl.addLabel("intro", 0);
+      };
+      const onScroll = () => {
+        const y = window.scrollY;
+        if (Math.abs(y - lastY) > 0.5) dir = y > lastY ? 1 : -1;
+        lastY = y;
+        clearTimeout(idle);
+        idle = window.setTimeout(settle, 160);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
 
-        const t1 = titleRefs.current[0];
-        const mTop1 = metaTopRefs.current[0];
-        const mBot1 = metaBottomRefs.current[0];
-
-        const t2 = titleRefs.current[1];
-        const mTop2 = metaTopRefs.current[1];
-        const mBot2 = metaBottomRefs.current[1];
-
-        const t3 = titleRefs.current[2];
-        const mTop3 = metaTopRefs.current[2];
-        const mBot3 = metaBottomRefs.current[2];
-
-        // ─── 1. Blue About -> Project 1 (SummAID) Breathing Bubble Wipe ───
-        masterTl.to(
-          w1,
-          {
-            progress: 1,
-            ease: EASE,
-            duration: 1.0,
-          },
-          0.1
-        );
-
-        // Text starts revealing WHILE the bubble is still expanding (-=0.35)
-        if (t1) {
-          masterTl.to(t1, { y: "0%", duration: 0.6, ease: EASE }, "-=0.35");
-          masterTl.to(t1, { rotate: 0, duration: 1.0, ease: EASE }, "<");
-        }
-        if (mTop1 && mBot1) {
-          masterTl.to(
-            [mTop1, mBot1],
-            { opacity: 1, y: 0, stagger: 0.05, duration: 0.5, ease: EASE },
-            "<0.1"
-          );
-        }
-        masterTl.addLabel("p1");
-
-        // ─── 2. SummAID -> Project 2 (Krama) Breathing Bubble Wipe (Exact Match) ───
-        masterTl.to(
-          w2,
-          {
-            progress: 1,
-            ease: EASE,
-            duration: 1.0,
-          },
-          "+=0.2"
-        );
-
-        // Text starts revealing WHILE the bubble is still expanding (-=0.35)
-        if (t2) {
-          masterTl.to(t2, { y: "0%", duration: 0.6, ease: EASE }, "-=0.35");
-          masterTl.to(t2, { rotate: 0, duration: 1.0, ease: EASE }, "<");
-        }
-        if (mTop2 && mBot2) {
-          masterTl.to(
-            [mTop2, mBot2],
-            { opacity: 1, y: 0, stagger: 0.05, duration: 0.5, ease: EASE },
-            "<0.1"
-          );
-        }
-        masterTl.addLabel("p2");
-
-        // ─── 3. Krama -> Project 3 (NagarikOne) Breathing Bubble Wipe (Exact Match) ───
-        masterTl.to(
-          w3,
-          {
-            progress: 1,
-            ease: EASE,
-            duration: 1.0,
-          },
-          "+=0.2"
-        );
-
-        // Text starts revealing WHILE the bubble is still expanding (-=0.35)
-        if (t3) {
-          masterTl.to(t3, { y: "0%", duration: 0.6, ease: EASE }, "-=0.35");
-          masterTl.to(t3, { rotate: 0, duration: 1.0, ease: EASE }, "<");
-        }
-        if (mTop3 && mBot3) {
-          masterTl.to(
-            [mTop3, mBot3],
-            { opacity: 1, y: 0, stagger: 0.05, duration: 0.5, ease: EASE },
-            "<0.1"
-          );
-        }
-        masterTl.addLabel("p3");
-
-        // ─── 4. Step 4: Final Exit Wipe into Marquee Section (#F0EFEB Beige) ───
-        masterTl.to(
-          wExit,
-          {
-            progress: 1,
-            ease: EASE,
-            duration: 0.8,
-          },
-          "+=0.2"
-        );
-        masterTl.addLabel("exit");
-
-        // ─── Settling on a project ───
-        // Once the scroll comes to rest (wheel, trackpad momentum and Lenis'
-        // own easing all finished), glide on to the stop in the direction
-        // the visitor was heading. Done through Lenis rather than
-        // ScrollTrigger's snap: that one tweens the window behind Lenis'
-        // back, so a trackpad gesture landing mid-snap made the page lurch.
-        const st = masterTl.scrollTrigger;
-        let dir = 1;
-        let lastY = window.scrollY;
-        let idle = 0;
-        const settle = () => {
-          const l = lenisRef.current;
-          if (!st || !l || l.isStopped || document.documentElement.dataset.curtain) return;
-          const y = window.scrollY;
-          const d = masterTl.duration();
-          const stops = ["intro", "p1", "p2", "p3"].map(
-            (n) => st.start + ((masterTl.labels[n] ?? 0) / d) * (st.end - st.start)
-          );
-          // above the pin, or past the last project (the exit wipe scrolls freely)
-          if (y <= stops[0] + 1 || y >= stops[3] - 1) return;
-          let i = 0;
-          while (i < 2 && y > stops[i + 1]) i++;
-          const a = stops[i];
-          const b = stops[i + 1];
-          const f = (y - a) / (b - a);
-          // a small nudge is enough to move on; a small nudge back returns
-          const target = dir > 0 ? (f > 0.1 ? b : a) : f < 0.9 ? a : b;
-          if (Math.abs(target - y) < 2) return;
-          l.scrollTo(target, {
-            duration: 0.55 + 0.6 * Math.min(1, Math.abs(target - y) / (b - a)),
-            easing: (t: number) => 1 - Math.pow(1 - t, 3),
-          });
-        };
-        const onScroll = () => {
-          const y = window.scrollY;
-          if (Math.abs(y - lastY) > 0.5) dir = y > lastY ? 1 : -1;
-          lastY = y;
-          clearTimeout(idle);
-          idle = window.setTimeout(settle, 160);
-        };
-        window.addEventListener("scroll", onScroll, { passive: true });
-        cleanups.push(() => {
-          window.removeEventListener("scroll", onScroll);
-          clearTimeout(idle);
-        });
-      }
       return () => {
-        clips.forEach((c) => c.kill());
-        cleanups.forEach((f) => f());
+        gsap.ticker.remove(tick);
+        window.removeEventListener("pointermove", onPointer);
+        window.removeEventListener("scroll", onScroll);
+        clearTimeout(idle);
+        clips.forEach((c) => c?.kill());
+        st.kill();
       };
     },
     { scope: containerRef }
   );
 
+  const ch = where.chapter >= 0 && where.chapter < 3 ? CHAPTERS[where.chapter] : null;
+  const ink = ch ? ch.ink : where.chapter === 3 ? OUTRO_INK : "var(--pal-ink)";
+  const beat = ch ? ch.beats[where.beat] : null;
+
   return (
-    <section
-      ref={containerRef}
-      {...props}
-      className={`relative w-full select-none ${props.className || ""}`}
-    >
-      {/* Phantom Anchor: Positioned at 100vh so #projects lands after the intro wipe when SummAID is fully revealed */}
-      <div
-        id="projects"
-        className="absolute top-[100vh] left-0 w-full h-[1px] pointer-events-none invisible"
-        aria-hidden="true"
-      />
+    <section ref={containerRef} {...props} aria-label="Selected projects" className={`relative w-full select-none ${props.className || ""}`}>
+      {/* #projects lands on the first chapter's opening beat */}
+      <div id="projects" className="absolute top-[118vh] left-0 w-full h-px pointer-events-none invisible" aria-hidden="true" />
 
-      {/* ─── Master Pinned Container with Virtual Scroll Track ─── */}
-      <div
-        ref={masterWrapperRef}
-        className="h-screen w-full relative overflow-hidden bg-[var(--pal-primary)]"
-      >
-        {/* ─── Pinned Base Layer: background from the about intro (palette primary),
-            with an intro title the first project's bubble wipes over ─── */}
-        <div className="absolute inset-0 w-full h-full bg-[var(--pal-primary)] z-0 pointer-events-none flex flex-col justify-center px-6 sm:px-10 md:pl-[56px] md:pr-[150px] text-[var(--pal-ink)]">
-          <div className="overflow-hidden">
-            <span className="sp-intro-line flex items-center gap-3 font-[helvetica,Arial,sans-serif] text-[11px] md:text-[13px] font-bold uppercase tracking-[0.25em]">
-              <span className="text-[24px] leading-none">・</span> Selected work · 01 — 03
-            </span>
-          </div>
-          <h2 data-kinetic className="mt-4 uppercase leading-[0.82]" style={{ fontFamily: "var(--font-six-caps)" }}>
-            <span className="block overflow-hidden">
-              <span className="sp-intro-line block text-[clamp(5rem,22vw,20rem)]"><KineticText text="Selected" /></span>
-            </span>
-            <span className="block overflow-hidden md:-mt-[0.1em] md:pl-[18vw]">
-              <span className="sp-intro-line block text-[clamp(5rem,22vw,20rem)]"><KineticText text="Work" /></span>
-            </span>
-          </h2>
-          <div className="overflow-hidden md:self-end md:text-right">
-            <span className="sp-intro-line block max-w-[32ch] font-[helvetica,Arial,sans-serif] text-[14px] md:text-[16px] leading-snug">
-              Three projects, three different problems — scroll to open each one.
-            </span>
-          </div>
-        </div>
-
-        {/* ─── Project 1: SummAID (Ice Blue #E3EAF4, z-10) ─── */}
-        <div
-          ref={p1Ref}
-          className="absolute inset-0 w-full h-full flex flex-col justify-between p-6 sm:p-10 md:p-16 z-10 will-change-transform will-change-[clip-path]"
-          style={{
-            backgroundColor: SELECTED_PROJECTS[0].bg,
-            clipPath: "circle(0% at 50% 50%)",
-            WebkitClipPath: "circle(0% at 50% 50%)",
-          }}
-        >
-          {/* Ambient Ghost Watermark */}
+      <div ref={pinRef} className="relative h-screen w-full overflow-hidden bg-[var(--pal-primary)]" style={{ color: ink }}>
+        {/* ─── Colour floods: one layer per chapter, each with its giant name ─── */}
+        {[...CHAPTERS.map((c) => c.bg), OUTRO_BG].map((bg, i) => (
           <div
-            className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 select-none opacity-[0.035]"
+            key={i}
+            ref={(el) => {
+              floodRefs.current[i] = el;
+            }}
+            className="absolute inset-0 overflow-hidden"
+            style={{ backgroundColor: bg, clipPath: "circle(0px at 50% 50%)" }}
             aria-hidden="true"
           >
-            <span
-              className="text-[32vw] font-custom-condensed leading-none tracking-tighter text-[#2d2a26]"
-              style={{
-                fontFamily: "var(--font-custom-condensed, var(--font-six-caps))",
-              }}
-            >
-              01
-            </span>
+            {i < 3 && (
+              <span
+                ref={(el) => {
+                  nameRefs.current[i] = el;
+                }}
+                className="absolute top-[9vh] right-[-0.04em] whitespace-nowrap uppercase leading-[0.8] text-[clamp(9rem,30vw,32rem)] will-change-transform"
+                style={{ fontFamily: "var(--font-six-caps)", color: CHAPTERS[i].ink, opacity: CHAPTERS[i].bg === "#0A0716" ? 0.09 : 0.14 }}
+              >
+                {CHAPTERS[i].name}
+              </span>
+            )}
           </div>
+        ))}
 
-          {/* Top Right: Project Index Readout */}
-          <div
-            ref={(el) => {
-              metaTopRefs.current[0] = el;
-            }}
-            className="absolute top-[96px] md:top-16 right-6 sm:right-12 md:right-16 z-20 will-change-transform"
-          >
-            <span className="text-xs sm:text-sm font-mono tracking-[0.25em] uppercase text-[#2d2a26]/75 select-none">
-              {`• SELECTED PROJECT ${SELECTED_PROJECTS[0].index}`}
-            </span>
-          </div>
-
-          {/* Center: Massive Project Title with Data HUD */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 px-4">
-            <ProjectTitle
-              title={SELECTED_PROJECTS[0].title}
-              slug={SELECTED_PROJECTS[0].id}
-              onOpen={setOpenSlug}
-              titleRef={(el) => {
-                titleRefs.current[0] = el;
-              }}
-            />
-          </div>
-
-          {/* Bottom Left: Project Details Block */}
-          <div
-            ref={(el) => {
-              metaBottomRefs.current[0] = el;
-            }}
-            className="absolute bottom-8 sm:bottom-12 md:bottom-16 left-6 sm:left-12 md:left-16 right-6 sm:right-12 md:right-auto z-20 max-w-lg will-change-transform select-none"
-          >
-            <div className="flex items-center gap-2 mb-2.5">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2d2a26]" />
-              <p className="text-xs sm:text-sm font-mono font-bold tracking-[0.2em] uppercase text-[#2d2a26]">
-                {SELECTED_PROJECTS[0].tagline}
-              </p>
-            </div>
-            <p className="text-sm sm:text-base font-[helvetica,Arial,sans-serif] text-[#2d2a26]/85 leading-relaxed max-w-md">
-              {SELECTED_PROJECTS[0].description}
-            </p>
-            <TactileStackDrawer stack={SELECTED_PROJECTS[0].stack} slug={SELECTED_PROJECTS[0].id} onOpenCaseFile={setOpenSlug} />
-          </div>
+        {/* ─── The turntable ─── */}
+        <div className="absolute inset-0 z-10 pointer-events-none">
+          <TurntableScene story={story} active={active} />
         </div>
 
-        {/* ─── Project 2: Krama (Lavender #ECE6FF, z-20) ─── */}
-        <div
-          ref={p2Ref}
-          className="absolute inset-0 w-full h-full flex flex-col justify-between p-6 sm:p-10 md:p-16 z-20 will-change-transform will-change-[clip-path]"
-          style={{
-            backgroundColor: SELECTED_PROJECTS[1].bg,
-            clipPath: "circle(0% at 50% 50%)",
-            WebkitClipPath: "circle(0% at 50% 50%)",
-          }}
-        >
-          {/* Ambient Ghost Watermark */}
+        {/* ─── Words ─── */}
+        <div className="absolute inset-0 z-20 pointer-events-none px-6 sm:px-10 md:pl-[48px] md:pr-[120px] transition-colors duration-500">
+          {/* Phones: the words sit over the table, so they get a scrim of the chapter's colour */}
           <div
-            className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 select-none opacity-[0.035]"
+            className="md:hidden absolute inset-x-0 bottom-0 h-[62%] transition-opacity duration-500"
+            style={{ opacity: ch ? 1 : 0, background: ch ? `linear-gradient(to top, ${ch.bg} 58%, ${ch.bg}00)` : undefined }}
             aria-hidden="true"
-          >
-            <span
-              className="text-[32vw] font-custom-condensed leading-none tracking-tighter text-[#2d2a26]"
-              style={{
-                fontFamily: "var(--font-custom-condensed, var(--font-six-caps))",
-              }}
-            >
-              02
-            </span>
-          </div>
+          />
 
-          {/* Top Right: Project Index Readout */}
-          <div
-            ref={(el) => {
-              metaTopRefs.current[1] = el;
-            }}
-            className="absolute top-[96px] md:top-16 right-6 sm:right-12 md:right-16 z-20 will-change-transform"
-          >
-            <span className="text-xs sm:text-sm font-mono tracking-[0.25em] uppercase text-[#2d2a26]/75 select-none">
-              {`• SELECTED PROJECT ${SELECTED_PROJECTS[1].index}`}
-            </span>
-          </div>
+          {/* Intro */}
+          <AnimatePresence>
+            {where.chapter === -1 && (
+              <motion.div key="intro" className="absolute left-6 sm:left-10 md:left-[48px] top-[13vh] md:top-[16vh]" exit={{ opacity: 0, transition: { duration: 0.3 } }}>
+                <Mask className="font-[helvetica,Arial,sans-serif] text-[11px] md:text-[13px] font-bold uppercase tracking-[0.25em]">
+                  <span className="text-[22px] leading-none align-middle mr-2">・</span>Selected work · 01 — 03
+                </Mask>
+                <h2 data-kinetic className="mt-3 uppercase leading-[0.8]" style={{ fontFamily: "var(--font-six-caps)" }}>
+                  <Mask delay={0.05} className="text-[clamp(5rem,19vw,17rem)]">
+                    <KineticText text="Selected" />
+                  </Mask>
+                  <Mask delay={0.12} className="text-[clamp(5rem,19vw,17rem)] md:pl-[10vw]">
+                    <KineticText text="Work" />
+                  </Mask>
+                </h2>
+                <Mask delay={0.2} className="mt-4 max-w-[34ch] font-[helvetica,Arial,sans-serif] text-[14px] md:text-[16px] leading-snug">
+                  Three problems, three machines built to solve them. Keep scrolling — the table turns.
+                </Mask>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          {/* Center: Massive Project Title with Data HUD */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 px-4">
-            <ProjectTitle
-              title={SELECTED_PROJECTS[1].title}
-              slug={SELECTED_PROJECTS[1].id}
-              onOpen={setOpenSlug}
-              titleRef={(el) => {
-                titleRefs.current[1] = el;
-              }}
-            />
-          </div>
+          {/* Chapter header */}
+          <AnimatePresence mode="wait">
+            {ch && (
+              <motion.div
+                key={ch.slug}
+                className="absolute top-[92px] md:top-[34px] left-6 sm:left-10 md:left-[150px] right-6 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em]"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_BEZIER } }}
+                exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              >
+                <span className="font-bold">Chapter {String(where.chapter + 1).padStart(2, "0")} / 03</span>
+                <span className="opacity-70">{ch.name}</span>
+                <span className="opacity-70 hidden sm:inline">{ch.kicker}</span>
+                <span className="opacity-70">{ch.when}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          {/* Bottom Left: Project Details Block */}
-          <div
-            ref={(el) => {
-              metaBottomRefs.current[1] = el;
-            }}
-            className="absolute bottom-8 sm:bottom-12 md:bottom-16 left-6 sm:left-12 md:left-16 right-6 sm:right-12 md:right-auto z-20 max-w-lg will-change-transform select-none"
-          >
-            <div className="flex items-center gap-2 mb-2.5">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2d2a26]" />
-              <p className="text-xs sm:text-sm font-mono font-bold tracking-[0.2em] uppercase text-[#2d2a26]">
-                {SELECTED_PROJECTS[1].tagline}
-              </p>
-            </div>
-            <p className="text-sm sm:text-base font-[helvetica,Arial,sans-serif] text-[#2d2a26]/85 leading-relaxed max-w-md">
-              {SELECTED_PROJECTS[1].description}
-            </p>
-            <TactileStackDrawer stack={SELECTED_PROJECTS[1].stack} slug={SELECTED_PROJECTS[1].id} onOpenCaseFile={setOpenSlug} />
-          </div>
+          {/* The beat */}
+          <AnimatePresence>
+            {ch && beat && (
+              <motion.div
+                key={`${ch.slug}-${where.beat}`}
+                className="absolute left-6 sm:left-10 md:left-[48px] right-6 md:right-auto md:w-[min(40vw,560px)] bottom-[150px] md:bottom-auto md:top-1/2 md:-translate-y-1/2"
+                exit={{ opacity: 0, transition: { duration: 0.3 } }}
+              >
+                <Mask className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.3em]">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-current px-3 py-1">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: ch.accent }} />
+                    {String(where.beat + 1).padStart(2, "0")} — {beat.label}
+                  </span>
+                </Mask>
+                <h3 className="mt-4 uppercase leading-[0.9] text-[clamp(2.9rem,11vw,4rem)] md:text-[clamp(3.4rem,5.6vw,6.6rem)]" style={{ fontFamily: "var(--font-six-caps)" }}>
+                  {beat.title.split(" ").reduce<string[][]>((lines, w) => {
+                    const lastLine = lines[lines.length - 1];
+                    if (!lastLine || lastLine.join(" ").length + w.length > 18) lines.push([w]);
+                    else lastLine.push(w);
+                    return lines;
+                  }, []).map((line, i) => (
+                    <Mask key={i} delay={0.06 + i * 0.07}>
+                      {line.join(" ")}
+                    </Mask>
+                  ))}
+                </h3>
+                <Mask delay={0.25} className="mt-4 max-w-[44ch] font-[helvetica,Arial,sans-serif] text-[13px] md:text-[15px] leading-[1.55] opacity-90">
+                  {beat.body}
+                </Mask>
+                {beat.stat && (
+                  <div className="mt-5 flex items-end gap-4">
+                    <Mask delay={0.32} className="text-[clamp(4.5rem,9vw,9rem)] leading-[0.8]">
+                      <span style={{ fontFamily: "var(--font-six-caps)", color: ch.accent }}>{beat.stat.value}</span>
+                    </Mask>
+                    <Mask delay={0.38} className="pb-2 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.25em] max-w-[16ch]">
+                      {beat.stat.label}
+                    </Mask>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Actions */}
+          <AnimatePresence>
+            {ch && (
+              <motion.div
+                key={`act-${ch.slug}`}
+                className="absolute left-6 sm:left-10 md:left-[48px] bottom-[84px] md:bottom-[40px] flex flex-wrap gap-2 pointer-events-auto"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.2, ease: EASE_BEZIER } }}
+                exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenSlug(ch.slug)}
+                  className="rounded-full border border-current px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] cursor-pointer transition-opacity hover:opacity-70"
+                >
+                  Case file +
+                </button>
+                <Link
+                  href={projectHref(ch.slug)}
+                  data-morph
+                  data-morph-color={ch.ink}
+                  className="rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] transition-transform hover:-translate-y-0.5"
+                  style={{ backgroundColor: ch.ink, color: ch.bg }}
+                >
+                  Read the case study →
+                </Link>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Progress rail: three chapters × three beats */}
+          <AnimatePresence>
+            {ch && (
+              <motion.ol
+                key="rail"
+                className="absolute right-6 sm:right-10 md:right-[120px] bottom-[40px] max-[767px]:bottom-[44px] max-[767px]:left-6 flex gap-4 md:gap-6 font-mono text-[10px] uppercase tracking-[0.2em]"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { duration: 0.4 } }}
+                exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              >
+                {CHAPTERS.map((c, k) => (
+                  <li key={c.slug} className={`flex flex-col gap-1.5 transition-opacity duration-300 ${k === where.chapter ? "opacity-100" : "opacity-40"}`}>
+                    <span>
+                      {String(k + 1).padStart(2, "0")} {c.name}
+                    </span>
+                    <span className="flex gap-1">
+                      {[0, 1, 2].map((b) => {
+                        const done = k < where.chapter || (k === where.chapter && b < where.beat);
+                        const now = k === where.chapter && b === where.beat;
+                        return (
+                          <span key={b} className="relative h-[3px] w-6 md:w-9 overflow-hidden rounded-full bg-current/25">
+                            {(done || now) && (
+                              <span
+                                ref={now ? barRef : undefined}
+                                className="absolute inset-0 origin-left rounded-full bg-current"
+                                style={{ transform: done ? "scaleX(1)" : undefined }}
+                              />
+                            )}
+                          </span>
+                        );
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </motion.ol>
+            )}
+          </AnimatePresence>
+
+          {/* Outro */}
+          <AnimatePresence>
+            {where.chapter === 3 && (
+              <motion.div key="outro" className="absolute left-6 sm:left-10 md:left-[48px] top-[14vh]" exit={{ opacity: 0, transition: { duration: 0.3 } }}>
+                <h3 className="uppercase leading-[0.82] text-[clamp(4rem,12vw,12rem)]" style={{ fontFamily: "var(--font-six-caps)" }}>
+                  <Mask>Three down.</Mask>
+                  <Mask delay={0.08}>Nine to play with.</Mask>
+                </h3>
+                <Mask delay={0.18} className="mt-4 max-w-[34ch] font-[helvetica,Arial,sans-serif] text-[14px] md:text-[16px] leading-snug">
+                  The rest of the experiments are loose on the table below — drag them around ↓
+                </Mask>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-
-        {/* ─── Project 3: NagarikOne (Peach Orange #F9EAE1, z-30) ─── */}
-        <div
-          ref={p3Ref}
-          className="absolute inset-0 w-full h-full flex flex-col justify-between p-6 sm:p-10 md:p-16 z-30 will-change-transform will-change-[clip-path]"
-          style={{
-            backgroundColor: SELECTED_PROJECTS[2].bg,
-            clipPath: "circle(0% at 50% 50%)",
-            WebkitClipPath: "circle(0% at 50% 50%)",
-          }}
-        >
-          {/* Ambient Ghost Watermark */}
-          <div
-            className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 select-none opacity-[0.035]"
-            aria-hidden="true"
-          >
-            <span
-              className="text-[32vw] font-custom-condensed leading-none tracking-tighter text-[#2d2a26]"
-              style={{
-                fontFamily: "var(--font-custom-condensed, var(--font-six-caps))",
-              }}
-            >
-              03
-            </span>
-          </div>
-
-          {/* Top Right: Project Index Readout */}
-          <div
-            ref={(el) => {
-              metaTopRefs.current[2] = el;
-            }}
-            className="absolute top-[96px] md:top-16 right-6 sm:right-12 md:right-16 z-20 will-change-transform"
-          >
-            <span className="text-xs sm:text-sm font-mono tracking-[0.25em] uppercase text-[#2d2a26]/75 select-none">
-              {`• SELECTED PROJECT ${SELECTED_PROJECTS[2].index}`}
-            </span>
-          </div>
-
-          {/* Center: Massive Project Title with Data HUD */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 px-4">
-            <ProjectTitle
-              title={SELECTED_PROJECTS[2].title}
-              slug={SELECTED_PROJECTS[2].id}
-              onOpen={setOpenSlug}
-              titleRef={(el) => {
-                titleRefs.current[2] = el;
-              }}
-            />
-          </div>
-
-          {/* Bottom Left: Project Details Block */}
-          <div
-            ref={(el) => {
-              metaBottomRefs.current[2] = el;
-            }}
-            className="absolute bottom-8 sm:bottom-12 md:bottom-16 left-6 sm:left-12 md:left-16 right-6 sm:right-12 md:right-auto z-20 max-w-lg will-change-transform select-none"
-          >
-            <div className="flex items-center gap-2 mb-2.5">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2d2a26]" />
-              <p className="text-xs sm:text-sm font-mono font-bold tracking-[0.2em] uppercase text-[#2d2a26]">
-                {SELECTED_PROJECTS[2].tagline}
-              </p>
-            </div>
-            <p className="text-sm sm:text-base font-[helvetica,Arial,sans-serif] text-[#2d2a26]/85 leading-relaxed max-w-md">
-              {SELECTED_PROJECTS[2].description}
-            </p>
-            <TactileStackDrawer stack={SELECTED_PROJECTS[2].stack} slug={SELECTED_PROJECTS[2].id} onOpenCaseFile={setOpenSlug} />
-          </div>
-        </div>
-
-        {/* ─── Step 4: Final Exit Transition Layer to Marquee (#F0EFEB Beige, z-40) ─── */}
-        <div
-          ref={exitWipeRef}
-          className="absolute inset-0 w-full h-full z-40 pointer-events-none will-change-[clip-path]"
-          style={{
-            backgroundColor: "#F0EFEB",
-            clipPath: "circle(0% at 50% 50%)",
-            WebkitClipPath: "circle(0% at 50% 50%)",
-          }}
-          aria-hidden="true"
-        />
       </div>
 
       <CaseFileDrawer slug={openSlug} onClose={closeDrawer} />
