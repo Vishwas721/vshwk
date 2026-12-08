@@ -20,28 +20,28 @@ if (typeof window !== "undefined") {
  */
 const DESKTOP_TITLE_LINES = [
   {
-    text: "IN THE SUMMER OF 24, I STARTED PROGRAMMING. IT WAS LA",
+    text: "IN THE [SUMMER OF 24], I STARTED PROGRAMMING. IT WAS LA",
     rotate: 3,
     isRightAlign: true,
     delay: 0,
     hasPaddingRight: false,
   },
   {
-    text: "TER THAN MOST, BUT I THINK I FOUND SOMETHING THAT I WAS PASSION",
+    text: "TER THAN MOST, BUT I THINK I ~FOUND SOMETHING~ THAT I WAS PASSION",
     rotate: -3,
     isRightAlign: false,
     delay: 0.12,
     hasPaddingRight: false,
   },
   {
-    text: "ATE ABOUT. I'VE BEEN WRITING CODE EVERY DAY EVER SINCE. MY STREN",
+    text: "ATE ABOUT. I'VE BEEN WRITING CODE [EVERY DAY] EVER SINCE. MY STREN",
     rotate: 3,
     isRightAlign: false,
     delay: 0.24,
     hasPaddingRight: false,
   },
   {
-    text: "GTH IS RELENTLESS EXECUTION",
+    text: "GTH IS [RELENTLESS EXECUTION]",
     rotate: -3,
     isRightAlign: false,
     delay: 0.36,
@@ -56,11 +56,11 @@ const DESKTOP_TITLE_LINES = [
 const MOBILE_TITLE_FLOW = [
   { text: "STARTED PROGRAMMING. IT WA", br: true },
   { text: "S LATER THAN MOST, BUT I THI", br: true },
-  { text: "NK I FOUND SOMETHING THAT I", br: true },
+  { text: "NK I ~FOUND SOMETHING~ THAT I", br: true },
   { text: "WAS PASSIONATE ABOUT. I'VE B", br: true },
-  { text: "EEN WRITING CODE EVERY DAY", br: true },
+  { text: "EEN WRITING CODE [EVERY DAY]", br: true },
   { text: "EVER SINCE. MY STRENGTH IS", br: true },
-  { text: "RELENTLESS EXECUTION.", br: false },
+  { text: "[RELENTLESS EXECUTION.]", br: false },
 ];
 
 /**
@@ -86,6 +86,54 @@ const FOOTER_LINES = [
  * - Right-aligned footer read text in 12px tight Helvetica
  * - ScrollTrigger staggered reveal with signature Kurita CustomEase curve
  */
+
+/**
+ * Marked copy: "[...]" gets a highlighter stroke, "~...~" a scribbled
+ * underline. Every word is its own span so the paragraph can ink itself in,
+ * word by word, as it is read (scrubbed by scroll in the component below).
+ */
+function Marked({ text }: { text: string }) {
+  const parts = text.split(/(\[[^\]]+\]|~[^~]+~)/).filter(Boolean);
+  const words = (chunk: string) =>
+    chunk.split(/(\s+)/).map((w, i) =>
+      /^\s+$/.test(w) || !w ? w : (
+        <span key={i} className="about-word">
+          {w}
+        </span>
+      )
+    );
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (part.startsWith("[")) {
+          return (
+            <span key={i} className="about-mark relative inline-block" data-mark="hi">
+              <svg className="about-mark-svg absolute -left-[0.08em] -right-[0.08em] top-[8%] bottom-[2%] w-[calc(100%+0.16em)] h-[90%] -z-0 overflow-visible" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M1 4 C 18 1.5, 42 3.2, 64 2 S 92 1.6, 99 3.4 L 98.4 17.2 C 80 18.6, 55 16.8, 34 18.2 S 8 17.4, 1.2 18.6 Z" fill="var(--pal-secondary)" />
+              </svg>
+              <span className="relative">{words(part.slice(1, -1))}</span>
+            </span>
+          );
+        }
+        if (part.startsWith("~")) {
+          return (
+            <span key={i} className="about-mark relative inline-block" data-mark="line">
+              <span className="relative">{words(part.slice(1, -1))}</span>
+              <svg className="absolute left-0 -bottom-[0.06em] w-full h-[0.22em] overflow-visible" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                <path className="about-mark-line" d="M1 6 C 20 2, 38 9, 56 5 S 86 2, 99 6 M 8 9 C 30 6.5, 60 8.5, 92 7" fill="none" stroke="var(--pal-secondary)" strokeWidth="2.6" strokeLinecap="round" vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray="1" strokeDashoffset="1" />
+              </svg>
+            </span>
+          );
+        }
+        return <React.Fragment key={i}>{words(part)}</React.Fragment>;
+      })}
+    </>
+  );
+}
+
+/** Days since programming started (the summer of 2024, counted from 1 June) */
+const daysCoding = () => Math.floor((Date.now() - Date.UTC(2024, 5, 1)) / 86400000);
+
 export default function HomeBriefAbout() {
   const sectionRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -179,6 +227,38 @@ export default function HomeBriefAbout() {
         tl.to(`.footer-line-block-${i}`, { yPercent: 0, duration: 1.0, ease: kuritaEase }, lineDelay);
       });
 
+      // 4. Reading: words ink in one after another as the paragraph scrolls
+      // through the screen; marks swipe/scribble in as the reading reaches them
+      const mobile = window.matchMedia("(max-width: 767px)").matches;
+      const block = sectionRef.current?.querySelector<HTMLElement>(`[data-read="${mobile ? "sp" : "pc"}"]`);
+      if (block) {
+        const words = Array.from(block.querySelectorAll<HTMLElement>(".about-word"));
+        const read = gsap.timeline({
+          scrollTrigger: { trigger: block, start: "top 72%", end: "bottom 38%", scrub: 0.6 },
+        });
+        gsap.set(words, { opacity: 0.16 });
+        words.forEach((w, i) => {
+          read.to(w, { opacity: 1, duration: 0.6, ease: "none" }, i * 0.18);
+          const mark = w.closest<HTMLElement>(".about-mark");
+          // the mark starts with its first word
+          if (mark && mark.querySelector(".about-word") === w) {
+            if (mark.dataset.mark === "hi") {
+              read.fromTo(mark.querySelector(".about-mark-svg"), { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 1.4, ease: "power2.out" }, i * 0.18);
+            } else {
+              read.to(mark.querySelector(".about-mark-line"), { strokeDashoffset: 0, duration: 1.4, ease: "power1.inOut" }, i * 0.18 + 0.2);
+            }
+          }
+        });
+      }
+
+      // 5. The label counts up to today's day number as the section arrives
+      const days = sectionRef.current?.querySelector<HTMLElement>(".about-days");
+      if (days) {
+        const n = { v: 0 };
+        const total = daysCoding();
+        tl.to(n, { v: total, duration: 1.8, ease: "power3.out", onUpdate: () => { days.textContent = `DAY ${Math.round(n.v)}`; } }, 0.3);
+      }
+
       // ScrollTrigger refreshes itself (debounced) on resize; no manual refresh needed
     },
     { scope: sectionRef }
@@ -226,7 +306,7 @@ export default function HomeBriefAbout() {
           >
             {/* ─── Top-Left Indicator ("・ ABOUT") ─── */}
             <div
-              className="absolute top-[-20px] md:top-[-24px] max-[767px]:top-[-14px] -translate-y-1.5 left-[42px] max-[1028px]:left-[3.594vw] max-[767px]:left-[9px] z-20 pointer-events-none text-white font-[helvetica,Arial,sans-serif]"
+              className="absolute top-[-20px] md:top-[-24px] max-[767px]:top-[-14px] -translate-y-1.5 left-[42px] max-[1028px]:left-[3.594vw] max-[767px]:left-[9px] z-20 pointer-events-none text-white font-[helvetica,Arial,sans-serif] flex items-end gap-1 whitespace-nowrap"
               aria-hidden="true"
             >
               {/* Dot '・' */}
@@ -241,14 +321,14 @@ export default function HomeBriefAbout() {
               <span className="block overflow-hidden mt-0.5">
                 <span className="about-read-text-wrap inline-block overflow-hidden">
                   <span className="about-read-text-block inline-block text-[12px] max-[1028px]:text-[10px] max-[767px]:text-[10px] tracking-[0.02em] leading-[1.04]">
-
+                    <span className="about-days">DAY ~0</span> OF WRITING CODE
                   </span>
                 </span>
               </span>
             </div>
 
             {/* ─── PC/Tablet Main Title Block with exact legacy SCSS math ─── */}
-            <div className="hidden md:block w-full">
+            <div data-read="pc" className="hidden md:block w-full">
               {DESKTOP_TITLE_LINES.map((line, idx) => (
                 <div
                   key={idx}
@@ -262,7 +342,7 @@ export default function HomeBriefAbout() {
                       <span
                         className={`pc-title-block-${idx} app-text-animation-block inline-block opacity-0 whitespace-nowrap`}
                       >
-                        {line.text}
+                        <Marked text={line.text} />
                       </span>
                     </span>
                   </span>
@@ -271,11 +351,11 @@ export default function HomeBriefAbout() {
             </div>
 
             {/* ─── Mobile Main Title Block ─── */}
-            <div className="block md:hidden w-full text-[16vw] leading-[0.964] whitespace-nowrap">
+            <div data-read="sp" className="block md:hidden w-full text-[16vw] leading-[0.964] whitespace-nowrap">
               <div className="block text-right">
                 <span className="sp-title-wrap-0 inline-block relative overflow-hidden">
                   <span className="sp-title-block-0 inline-block opacity-0 whitespace-nowrap">
-                    IN THE SUMMER OF 24, I
+                    <Marked text="IN THE [SUMMER OF 24], I" />
                   </span>
                 </span>
               </div>
@@ -288,7 +368,7 @@ export default function HomeBriefAbout() {
                       <span
                         className={`sp-title-block-${idx + 1} inline-block opacity-0 whitespace-nowrap`}
                       >
-                        {chunk.text}
+                        <Marked text={chunk.text} />
                       </span>
                     </span>
                     {chunk.br && <br />}
