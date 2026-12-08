@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from "react";
-import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useLenis } from "lenis/react";
-import { getProject, projectHref } from "@/data/projects";
+import { projectHref } from "@/data/projects";
 import { motion, AnimatePresence } from "framer-motion";
 import gsap from "gsap";
 import { EASE_BEZIER } from "@/lib/motion";
@@ -13,190 +12,11 @@ import { LiquidClip } from "@/lib/liquid/LiquidClip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import KineticText from "@/components/dom/KineticText";
+import CaseFile from "./selected/CaseFile";
 import { CHAPTERS, FLOODS, STOPS, chapterT, locate, smooth, type StoryState } from "./selected/story";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
-}
-
-export interface ProjectHUDData {
-  subtitle: string;
-  details: string;
-  timeline: string;
-  accentColor: string;
-  bgClass: string;
-  bgHex: string;
-}
-
-export const PROJECT_HUD_DATA: Record<string, ProjectHUDData> = {
-  summaid: {
-    subtitle: "AI Clinical Intelligence Platform",
-    details:
-      "Engineered a RAG architecture pipeline utilizing pgvector and local LLMs to summarize longitudinal medical reports. Designed to process dense medical histories, reducing manual review time for clinical staff. The system retrieves contextually relevant patient data using advanced vector embeddings, built on top of FastAPI for a highly responsive backend.",
-    timeline: "Oct 2025 - Jan 2026",
-    accentColor: "#93C5FD", // Light Blue Accent for contrast on Royal Blue
-    bgClass: "bg-[#2563EB]", // Vibrant Royal Blue
-    bgHex: "#2563EB",
-  },
-  krama: {
-    subtitle: "Verified UI Tutorial Engine",
-    details:
-      "Built with Nachiketha K G; I own the backend. A question like “how do I create a repository?” becomes an approved outline, then a Playwright agent works the real site one action at a time while a layered verifier proves each step (URL/DOM → ARIA → network, vision only as evidence). Only proven steps become the Verified Workflow, which compiles into an interactive tutorial, a narrated MP4 or a no-LLM replay. 9/10 on the Phase 0 reliability gate; 282 merged PRs, 215 of them mine.",
-    timeline: "Oct 2026 - present",
-    accentColor: "#F0ABFC", // Pink accent for contrast on violet
-    bgClass: "bg-[#6D28D9]", // Deep violet
-    bgHex: "#6D28D9",
-  },
-  nagarikone: {
-    subtitle: "Civic Governance Platform",
-    details:
-      "Built a civic issue reporting engine featuring a custom 50-meter geospatial duplicate detection algorithm powered by PostGIS and the Gemini API. Developed with the PERN stack and React Native to provide a seamless mobile experience. The automated AI pipeline categorizes and prioritizes civic complaints, routing them directly to municipal dashboards for live tracking.",
-    timeline: "Aug 2025 - Nov 2025",
-    accentColor: "#FED7AA", // Warm Peach / Amber Accent for contrast on Burnt Orange
-    bgClass: "bg-[#EA580C]", // Striking Burnt Orange / Crimson
-    bgHex: "#EA580C",
-  },
-};
-
-interface CaseFileDrawerProps {
-  slug: string | null;
-  onClose: () => void;
-}
-
-/**
- * CaseFileDrawer: the old data HUD, rebuilt as an intentional side panel.
- * Portalled to <body> (the pinned section clips and transforms its children),
- * pauses Lenis while open so nothing scrolls underneath, closes on Esc,
- * backdrop click or the close button, and leads into the full case study.
- */
-function CaseFileDrawer({ slug, onClose }: CaseFileDrawerProps) {
-  const lenis = useLenis();
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const hud = slug ? PROJECT_HUD_DATA[slug] : null;
-  const project = slug ? getProject(slug) : undefined;
-
-  useEffect(() => {
-    if (!slug) return;
-    lenis?.stop();
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      lenis?.start();
-    };
-  }, [slug, lenis, onClose]);
-
-  if (typeof document === "undefined") return null;
-
-  const enter = (delay: number) => ({
-    initial: { y: 30, opacity: 0 },
-    animate: { y: 0, opacity: 1, transition: { delay, duration: 0.5, ease: EASE_BEZIER } },
-  });
-
-  return createPortal(
-    <AnimatePresence>
-      {slug && hud && project && (
-        <motion.div
-          key="case-file"
-          className="fixed inset-0 z-[1000] select-none"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.25, delay: 0.1 } }}
-          data-lenis-prevent
-        >
-          {/* Backdrop */}
-          <button
-            type="button"
-            aria-label="Close case file"
-            onClick={onClose}
-            className="absolute inset-0 w-full h-full bg-[#0d0c0a]/45 cursor-pointer border-none"
-          />
-
-          {/* Panel */}
-          <motion.aside
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${project.name} case file`}
-            initial={{ x: "100%" }}
-            animate={{ x: 0, transition: { duration: 0.9, ease: EASE_BEZIER } }}
-            exit={{ x: "100%", transition: { duration: 0.35, ease: [0.7, 0, 0.84, 0] } }}
-            className="absolute top-0 right-0 h-[100dvh] w-full sm:w-[min(620px,92vw)] overflow-y-auto overscroll-contain text-white flex flex-col"
-            style={{ backgroundColor: hud.bgHex }}
-          >
-            {/* Header row */}
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 sm:px-10 py-5 border-b border-white/15" style={{ backgroundColor: hud.bgHex }}>
-              <div className="flex items-center gap-2.5 font-mono text-[10px] tracking-[0.3em] uppercase text-white/75">
-                <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: hud.accentColor }} />
-                CASE FILE {project.index}
-              </div>
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={onClose}
-                className="w-11 h-11 rounded-full bg-white text-[#2d2a26] grid place-items-center text-[18px] leading-none cursor-pointer transition-transform hover:scale-95 focus-visible:outline-2 focus-visible:outline-white"
-                aria-label="Close case file"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="flex-1 px-6 sm:px-10 pt-8 pb-10 flex flex-col gap-8">
-              <motion.div {...enter(0.12)}>
-                <span className="block font-mono text-[10px] tracking-[0.3em] uppercase text-white/70">{project.timeline}</span>
-                <h3 className="mt-3 text-[clamp(5rem,16vw,9rem)] leading-[0.8] uppercase" style={{ fontFamily: "var(--font-six-caps)" }}>
-                  {project.name}
-                </h3>
-                <p className="mt-5 font-sans text-xs font-bold uppercase tracking-[0.2em] text-white/90 border-l-2 border-white/50 pl-3 py-0.5">
-                  {hud.subtitle}
-                </p>
-              </motion.div>
-
-              <motion.p className="font-light text-[15px] md:text-[17px] leading-[1.75] text-white/95" {...enter(0.2)}>
-                {project.summary}
-              </motion.p>
-
-              <motion.ul className="flex flex-wrap gap-2" {...enter(0.28)}>
-                {project.stack.flatMap((g) => g.items).slice(0, 8).map((item) => (
-                  <li key={item} className="rounded-full border border-white/30 bg-black/15 px-3 py-1 font-mono text-[10px] tracking-[0.12em] uppercase text-white/85">
-                    {item}
-                  </li>
-                ))}
-              </motion.ul>
-
-              <motion.div className="mt-auto flex flex-col sm:flex-row gap-3 pt-4" {...enter(0.36)}>
-                <Link
-                  href={projectHref(project.slug)}
-                  onClick={onClose}
-                  data-morph
-                  data-morph-color="#ffffff"
-                  className="group inline-flex items-center justify-between gap-6 rounded-full bg-white px-6 py-4 font-mono text-[12px] tracking-[0.15em] uppercase text-[#2d2a26] transition-transform hover:-translate-y-0.5"
-                >
-                  READ THE CASE STUDY
-                  <span className="transition-transform group-hover:translate-x-1">→</span>
-                </Link>
-                <a
-                  href={project.repo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/50 px-6 py-4 font-mono text-[12px] tracking-[0.15em] uppercase text-white transition-colors hover:bg-white/10"
-                >
-                  GITHUB ↗
-                </a>
-              </motion.div>
-
-              <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] uppercase text-white/60 border-t border-white/15 pt-4">
-                <span className="text-white/40">•</span> ESC OR CLICK OUTSIDE TO CLOSE
-              </div>
-            </div>
-          </motion.aside>
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body
-  );
 }
 
 export type SelectedProjectsSectionProps = React.HTMLAttributes<HTMLElement>;
@@ -590,7 +410,7 @@ const SelectedProjectsSection = forwardRef<HTMLElement, SelectedProjectsSectionP
         </div>
       </div>
 
-      <CaseFileDrawer slug={openSlug} onClose={closeDrawer} />
+      <CaseFile slug={openSlug} onClose={closeDrawer} />
     </section>
   );
 });
